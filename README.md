@@ -105,6 +105,9 @@ For local configuration, service checks, and component updates, see
 [development and maintenance](docs/development.md). Architecture and contributor
 rules live in [AGENTS.md](AGENTS.md).
 
+See [localization](docs/i18n/README.md) for browser language selection and
+translation catalogs.
+
 Reusable workflows for frontend mockups, production UI, new apps, local Compose
 and Swarm maintenance are listed in [repository skills](AGENTS.md#repository-skills).
 
