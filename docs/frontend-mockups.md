@@ -31,7 +31,7 @@ Chess's three production setup forms now also offer a Stockfish opponent and
 five difficulty levels. Switching opponents retains drafts, and custom validation
 retains the selected bot level. See the [desktop bot setup](../chess/docs/screenshots/setup-bot-light-1440.png),
 [dark mobile setup](../chess/docs/screenshots/setup-bot-dark-390.png) and
-[bot server design](../chess/docs/plans/2026-11-26-stockfish-bot.md).
+[Stockfish worker reference](../chess/docs/stockfish.md).
 
 ## Notes attachment browser proposal
 

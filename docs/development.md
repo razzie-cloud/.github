@@ -43,7 +43,7 @@ snapshots; cgroup CPU averaged 0.28% of one core over 13 seconds including healt
 checks. The worker process RSS was about 11 MiB; another 86 MiB was reclaimable
 container file cache. Values vary with recent work and cache pressure. The prior
 active saturation check peaked near 209 MiB. These are measurements, not memory
-reservations. See the [server design and API](../chess/docs/plans/2026-11-26-stockfish-bot.md).
+reservations. See the [worker reference](../chess/docs/stockfish.md).
 
 ### Run the complete local stack
 

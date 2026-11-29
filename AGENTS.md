@@ -163,7 +163,7 @@ source remain authoritative for service-specific details.
 ### notes
 
 - Go module `github.com/razzie-cloud/notes`; entry `cmd/notes/main.go`.
-  Read `notes/AGENTS.md`, its plan correction and architecture document.
+  Read `notes/AGENTS.md` and `notes/docs/architecture.md`.
 - Storage setup follows Files: personal or admin-managed shared S3 connections and bucket/prefix
   notebooks with optional rclone crypt. Notes owns its settings, credentials and
   recovery records; no Files database tables or saved connections are shared.
@@ -207,8 +207,8 @@ source remain authoritative for service-specific details.
 - Independent Go module `github.com/razzie-cloud/chess`, registered as the `chess/`
   submodule; entry `cmd/chess/main.go`. Remote/image publication remains pending.
   Publish component commits before publishing parent pins. Read `chess/AGENTS.md`,
-  the [design plan](chess/docs/plans/2026-11-24-chess-design.md) and
-  [implementation evidence](chess/docs/plans/2026-11-24-chess-implementation.md).
+  the [service reference](chess/docs/reference.md) and
+  [verification record](chess/docs/verification.md).
 - Signed-in `chess` owns setup, Sessions/Archive, deletion and personal puzzles;
   `shared-chess` exposes only fragment-token guest exchange, guest play, viewing
   capabilities and static assets. Both proxy and app enforce the host boundary.
@@ -228,7 +228,7 @@ source remain authoritative for service-specific details.
   1.25 CPU / 512 MiB, with one engine search and eight accepted jobs. Production
   deploy creates/reuses
   the `chess_bot_token` Swarm secret for both services, and the worker companion
-  image follows `CHESS_IMAGE_TAG`. See `chess/docs/plans/2026-11-26-stockfish-bot.md`.
+  image follows `CHESS_IMAGE_TAG`. See `chess/docs/stockfish.md`.
 - Rules use malbrecht/chess with strict UCI/FEN and bounded PGN input. ECO data is
   normalized locally and embedded; preserve deepest-prefix labels after leaving
   book. Puzzle proof runs only in `cmd/puzzleprep`; published solutions must cover

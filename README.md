@@ -45,9 +45,10 @@ For an existing checkout, initialize missing components with
 Chess is registered as the `chess/` submodule. Its intended remote and component
 commits must be published before the parent pin can be cloned elsewhere, and its
 image must be published before deployment. The local stack builds the checked-out
-source. The [design and implementation evidence](chess/docs/plans/2026-11-24-chess-implementation.md)
-live in the Chess repository. Production cutover must also remove the old
-RazChess service; see [Chess release preparation](infra/docs/operations.md#chess-cutover-and-rollback).
+source. See the [Chess service reference](chess/docs/reference.md) and
+[verification record](chess/docs/verification.md). At production cutover, move
+the old RazChess route to its own hostname before routing the core Chess service.
+See [Chess release preparation](infra/docs/operations.md#chess-cutover-and-rollback).
 
 The main Compose stack includes a private Stockfish worker for Chess's five bot
 difficulties. It runs one search at a time with 1.25 CPU / 512 MiB limits and a

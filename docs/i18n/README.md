@@ -53,6 +53,13 @@ with the owning service's normal rebuild and release.
    Usernames, files, notes, and other user content render as supplied. The
    Database Broker serves machine-facing discovery and health responses.
 
+Access Gateway localizes HTML errors and translates passkey feedback in the
+browser using the existing JSON error values. Notes localizes the browser
+`/save` feedback while its `/v1/*` routes retain their API contract. Sudoku's
+board editor generates localized feedback from save outcomes in the browser.
+Landing looks up the known app names and descriptions in its catalog and uses
+the configured text as the fallback for custom copy.
+
 ## Verify a change
 
 Check English, Hungarian, and fallback behavior with `Accept-Language`.
@@ -60,14 +67,3 @@ Exercise full pages, affected fragments, and errors. For browser-driven
 messages, exercise the interaction under the service's CSP. Include keyboard
 labels and narrow layouts where longer text affects the presentation. Run the
 owning service's verification commands from its repository.
-
-## Service plans
-
-- [Access Gateway](access-gateway.md)
-- [Chess and its Stockfish worker](chess.md)
-- [Database Broker](database-broker.md)
-- [Files](files.md)
-- [Landing and signed-in Home](landing.md)
-- [Notes](notes.md)
-- [Sudoku](sudoku.md)
-- [Ingress and third-party services](infra.md)
