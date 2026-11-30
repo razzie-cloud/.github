@@ -2,16 +2,43 @@
 	admin off
 }
 
+import /etc/caddy/static-assets.caddy
+
 http://localhost:{$LOCAL_PORT:8080} {
-	reverse_proxy landing:8080
+	@assets {
+		method GET HEAD
+		path /landing.css /assets/*
+	}
+	route {
+		route @assets {
+			import public_asset_proxy landing:8080
+		}
+		reverse_proxy landing:8080
+	}
 }
 
 http://auth.localhost:{$LOCAL_PORT:8080} {
-	reverse_proxy access-gateway:8080
+	@assets {
+		method GET HEAD
+		path /static/*
+	}
+	route {
+		route @assets {
+			import public_asset_proxy access-gateway:8080
+		}
+		reverse_proxy access-gateway:8080
+	}
 }
 
 http://home.localhost:{$LOCAL_PORT:8080} {
+	@assets {
+		method GET HEAD
+		path /landing.css /assets/*
+	}
 	route {
+		route @assets {
+			import public_asset_proxy landing:8080
+		}
 		request_header -X-Auth-Request-User
 		request_header -X-Auth-Request-Name
 		request_header -X-Auth-Request-Token
@@ -42,7 +69,14 @@ http://whoami.localhost:{$LOCAL_PORT:8080} {
 }
 
 http://files.localhost:{$LOCAL_PORT:8080} {
+	@assets {
+		method GET HEAD
+		path /static/*
+	}
 	route {
+		route @assets {
+			import public_asset_proxy files:8080
+		}
 		request_header -X-Auth-Request-User
 		request_header -X-Auth-Request-Name
 		request_header -X-Auth-Request-Token
@@ -55,6 +89,11 @@ http://files.localhost:{$LOCAL_PORT:8080} {
 }
 
 http://logs.localhost:{$LOCAL_PORT:8080} {
+	@assets {
+		method GET HEAD
+		path_regexp ^/(assets/[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\.(css|js|svg|wasm|webp|woff2)|favicon\.(ico|png)|apple-touch-icon\.png)\z
+		expression "'{$DOZZLE_IMAGE_TAG:}' == 'v11.4.3'"
+	}
 	route {
 		request_header -X-Auth-Request-User
 		request_header -X-Auth-Request-Name
@@ -66,24 +105,41 @@ http://logs.localhost:{$LOCAL_PORT:8080} {
 			uri /forward_auth/admin
 			copy_headers X-Auth-Request-User X-Auth-Request-Name X-Auth-Request-Token
 		}
+		route @assets {
+			import dozzle_asset_proxy dozzle:8080
+		}
 		reverse_proxy dozzle:8080
 	}
 }
 
 # Capability routes are public and isolated from the authenticated files UI.
 http://shared-files.localhost:{$LOCAL_PORT:8080} {
+	@assets {
+		method GET HEAD
+		path /static/*
+	}
 	route {
+		route @assets {
+			import public_asset_proxy files:8080
+		}
 		request_header -X-Auth-Request-User
 		request_header -X-Auth-Request-Name
 		request_header -X-Auth-Request-Token
-		@shared path /s/* /static/*
+		@shared path /s/*
 		reverse_proxy @shared files:8080
 		respond 404
 	}
 }
 
 http://notes.localhost:{$LOCAL_PORT:8080} {
+	@assets {
+		method GET HEAD
+		path /static/*
+	}
 	route {
+		route @assets {
+			import public_asset_proxy notes:8080
+		}
 		request_header -X-Auth-Request-User
 		request_header -X-Auth-Request-Name
 		request_header -X-Auth-Request-Token
@@ -96,7 +152,14 @@ http://notes.localhost:{$LOCAL_PORT:8080} {
 }
 
 http://chess.localhost:{$LOCAL_PORT:8080} {
+	@assets {
+		method GET HEAD
+		path /static/*
+	}
 	route {
+		route @assets {
+			import public_asset_proxy chess:8080
+		}
 		request_header -X-Auth-Request-User
 		request_header -X-Auth-Request-Name
 		request_header -X-Auth-Request-Token
@@ -109,7 +172,14 @@ http://chess.localhost:{$LOCAL_PORT:8080} {
 }
 
 http://sudoku.localhost:{$LOCAL_PORT:8080} {
+	@assets {
+		method GET HEAD
+		path /static/*
+	}
 	route {
+		route @assets {
+			import public_asset_proxy sudoku:8080
+		}
 		request_header -X-Auth-Request-User
 		request_header -X-Auth-Request-Name
 		request_header -X-Auth-Request-Token
@@ -123,11 +193,18 @@ http://sudoku.localhost:{$LOCAL_PORT:8080} {
 
 # Playing fragments are exchanged by POST; public access never reaches owners or puzzles.
 http://shared-chess.localhost:{$LOCAL_PORT:8080} {
+	@assets {
+		method GET HEAD
+		path /static/*
+	}
 	route {
+		route @assets {
+			import public_asset_proxy chess:8080
+		}
 		request_header -X-Auth-Request-User
 		request_header -X-Auth-Request-Name
 		request_header -X-Auth-Request-Token
-		@shared path /g /guest-sessions /play/* /watch/* /static/*
+		@shared path /g /guest-sessions /play/* /watch/*
 		reverse_proxy @shared chess:8080
 		respond 404
 	}

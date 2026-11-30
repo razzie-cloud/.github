@@ -190,9 +190,9 @@ source remain authoritative for service-specific details.
   saves with preserved conflict drafts. Repeated multi-file selections build an
   in-memory queue, including for new notes. Save writes the note before uploading
   attachments with progress; retry skips acknowledged uploads. Attached-file
-  removal preserves the draft and queue. Compose/Swarm keep every path behind SSO;
-  /v1/admin/* requires the same verified signed admin role as shared connections;
-  every Notes path uses ordinary /forward_auth, as Files does.
+  removal preserves the draft and queue. Bundled GET/HEAD assets are public. Management routes
+  use ordinary /forward_auth. /v1/admin/* requires the same verified signed
+  admin role as shared connections.
 - Notes' notebook sidebar includes an attachment browser with All / Orphaned
   categories, search, downloads and confirmed orphan deletion. The index bounds
   listing pages; authoritative parent absence is checked in storage. Orphan
@@ -213,7 +213,8 @@ source remain authoritative for service-specific details.
 - Signed-in `chess` owns setup, Sessions/Archive, deletion and personal puzzles;
   `shared-chess` exposes only fragment-token guest exchange, guest play, viewing
   capabilities and static assets. Both proxy and app enforce the host boundary.
-  Gateway owns SSO; Chess always verifies signed PASETO assertions on its app host.
+  Gateway owns SSO. Chess verifies signed PASETO assertions on app routes
+  outside its public embedded asset handler.
 - PostgreSQL owns matches, canonical moves, grants, guest sessions, receipts,
   viewer leases, immutable puzzle definitions and completion bitsets. Puzzle
   play has no server-side session: each move submits the complete history and
@@ -266,7 +267,7 @@ source remain authoritative for service-specific details.
   marks and revisions. Completed boards stay locked. Random games can be
   archived and resumed, and solved games move to Archive automatically.
   Archive and Sessions preview the latest saved board.
-- Local Compose builds `./sudoku` and protects all paths on
+- Local Compose builds `./sudoku` and protects non-asset paths on
   `sudoku.localhost`. Swarm runs two replicas with a scoped `postgres/sudoku`
   broker grant. The app verifies signed Gateway identity and needs
   PostgreSQL for private readiness.
@@ -281,7 +282,7 @@ source remain authoritative for service-specific details.
   and pre-renders public HTML in memory at startup. PAGE_MODE=both serves the
   public apex and authenticated home.<DOMAIN> by original Host on one listener,
   rejecting other hosts except for private probes, without URI rewriting.
-  Standalone public (default) and home modes remain available. Home requires
+  Standalone public (default) and home modes remain available. Home HTML requires
   signed gateway identity and renders personal welcomes and device/session
   links. Keep its independent PASETO verifier/tests
   synchronized with Files/Notes; personal responses are no-store. It listens on
@@ -402,7 +403,8 @@ source remain authoritative for service-specific details.
   strips incoming identity and `Remote-*` headers. Dozzle maps the gateway's UUID
   and username headers via `DOZZLE_AUTH_HEADER_USER`/`DOZZLE_AUTH_HEADER_NAME`.
   Root `Caddyfile` protects every whoami/files management path, including the SSO
-  callback. Public share links use `http://shared-files.localhost:8080/s/<token>`
+  callback. The dedicated first-party asset routes can proxy directly without the
+  gateway. See [static asset caching](docs/development.md#static-asset-caching). Public share links use `http://shared-files.localhost:8080/s/<token>`
   on the same shared port. Validate with
   `docker compose --env-file .env.example config --quiet`.
 - Validate shell edits with `bash -n infra/deploy.sh`. With the Compose plugin installed,

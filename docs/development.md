@@ -76,7 +76,7 @@ to serve the public apex and <http://home.localhost:8080> by Host on the same po
 Home requires signed identity; Compose waits for gateway readiness before starting
 landing. Both pages share startup and restart availability. After upgrading from
 two containers, explicitly remove the obsolete Home container after rollout.
-Every Home path uses forward auth. Gateway `HOME_ORIGIN` sends direct sign-ins
+Home uses forward auth for HTML and callbacks. Gateway `HOME_ORIGIN` sends direct sign-ins
 there; app SSO retains its requested destination. Files, Notes, Chess and Sudoku receive Home as
 `LANDING_ORIGIN`. Gateway receives the public landing origin and uses HOME_ORIGIN
 for its signed-in logo; sign-out switches it back to the public landing page.
@@ -107,7 +107,7 @@ across ports on the same host. Public share links use
 Use **Share** beside an entry or **Sharing** in the directory toolbar
 to create read-only file/folder links with an optional password. The sharing
 hostname permits unauthenticated visitors and only exposes share/static routes;
-the files management hostname keeps forward authentication on every path.
+management requests on the Files hostname use forward authentication.
 
 Open <http://logs.localhost:8080> for Dozzle's container logs
 (`DOZZLE_IMAGE_TAG` selects its image). It requires an administrator account:
@@ -126,6 +126,27 @@ Administrator authorization comes from the gateway's current database role.
 Dozzle's settings persist in the `dozzle_data` volume. Its Docker socket mount
 is read-only, but that does not restrict Docker API operations; only run this
 setup against a trusted local daemon.
+
+### Static asset caching
+
+Compose builds a custom Caddy image from `infra/caddy`. Bundled GET/HEAD
+assets for Landing, Home, Gateway, Files, Notes, Chess and Sudoku go directly
+to the embedded file handlers. Caddy strips identity and credentials on these
+branches. Share content, HTML and application requests use their normal routes.
+Dozzle checks the current admin role before sending build files through the
+cache.
+
+Set `CADDY_STATIC_CACHE_POLICY=asset_cache_disk` in local `.env` and recreate
+Caddy to test the disk cache. The default `asset_cache_off` also disables
+browser caching on these routes so Air rebuilds are visible on reload.
+Caddy fills `.local/caddy-cache` on demand. It uses a five-minute shared
+lifetime for complete GET responses and a 4 MiB per-response limit. Range and
+query-string requests go directly to the asset origin. Compare two ordinary
+GETs with curl and look for a `Cache-Status` hit on the second.
+
+Use `python3 scripts/test-caddy-assets.py /path/to/custom/caddy` for the counted
+loopback regression test. For the production mount, promotion and rollback, see
+[Swarm asset caching](../infra/docs/operations.md#static-asset-caching).
 
 ### Automatic recompilation
 

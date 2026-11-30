@@ -181,7 +181,7 @@ services:
       - web
 
   dozzle:
-    image: amir20/dozzle:${DOZZLE_IMAGE_TAG:-latest}
+    image: amir20/dozzle:${DOZZLE_IMAGE_TAG:-v11.4.3}
     environment:
       DOZZLE_AUTH_PROVIDER: forward-proxy
       DOZZLE_AUTH_HEADER_USER: X-Auth-Request-User
@@ -353,14 +353,18 @@ services:
       - backend
 
   caddy:
-    image: caddy:2-alpine
+    build: ./infra/caddy
+    image: razcloud-caddy:dev
     environment:
       LOCAL_PORT: ${LOCAL_PORT:-8080}
+      CADDY_STATIC_CACHE_POLICY: ${CADDY_STATIC_CACHE_POLICY:-asset_cache_off}
+      DOZZLE_IMAGE_TAG: ${DOZZLE_IMAGE_TAG:-v11.4.3}
     ports:
       # Caddy routes all local hostnames through this loopback port.
       - "127.0.0.1:${LOCAL_PORT:-8080}:${LOCAL_PORT:-8080}"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./.local/caddy-cache:/cache
     networks:
       - web
     depends_on:
