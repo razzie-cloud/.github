@@ -5,6 +5,7 @@ services:
     volumes: !override
       - ./database-broker:/src:ro
       - broker_go_build:/tmp/go-build
+      - nats_identity:/run/nats:ro
     environment:
       AUTH_MODE: none
       AUTH_POLICY_FILE: ""

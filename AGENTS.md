@@ -96,9 +96,10 @@ source remain authoritative for service-specific details.
   password files. `internal/router/` uses chi for HTTP routing;
   `internal/broker/` validates instance names and selects adapters.
 - `internal/adapter/` defines shared interfaces and implements PostgreSQL,
-  Dragonfly, and Valkey adapters. `redis` and `dragonfly` select the same
+  Dragonfly, Valkey, and NATS adapters. `redis` and `dragonfly` select the same
   Dragonfly adapter; `valkey` requires standalone Valkey 9.1.0+ with numbered
-  database ACLs.
+  database ACLs. `nats` provisions isolated JetStream accounts with JWT/NKey
+  credentials and uses JetStream KV for durable provisioning reservations.
   PostgreSQL metadata migrations use go-rel/migration, separate from the
   gateway's Goose migrations.
 - `GET /v1/instances/{adapter}` lists instances. The corresponding
@@ -107,8 +108,8 @@ source remain authoritative for service-specific details.
   backends for development and keep the broker on the internal network.
 - Configuration uses `SERVICE_PORT` (default `8080`), `POSTGRES_URI`,
   `POSTGRES_PASSWORD_FILE`, `DRAGONFLY_URI`, `DRAGONFLY_PASSWORD_FILE`, `VALKEY_URI`,
-  and `VALKEY_PASSWORD_FILE`, with matching flags. Each backend is registered
-  only when its URI is supplied.
+  `VALKEY_PASSWORD_FILE`, `NATS_URI`, and `NATS_IDENTITY_FILE`, with matching
+  flags. Each backend is registered only when its URI is supplied.
 - PostgreSQL migrations use an outer transaction advisory lock. Provisioning
   takes a per-instance session lock and uses the same pinned connection for
   CREATE DATABASE and the metadata/role transaction. Dragonfly atomically
@@ -301,7 +302,7 @@ source remain authoritative for service-specific details.
 
 ### infra
 
-- `docker-stack.yml` defines a Docker Swarm stack with PostgreSQL, Valkey,
+- `docker-stack.yml` defines a Docker Swarm stack with PostgreSQL, Valkey, NATS,
   the broker, access-gateway, files, Dozzle,
   Caddy Docker Proxy, Chess, Sudoku, a public landing page at `razzie.cloud`, and a whoami demo.
   Swarm's `DOMAIN` setting defaults to `razzie.cloud` and controls public hostnames,
@@ -343,6 +344,7 @@ source remain authoritative for service-specific details.
 - Broker full suite: `cd database-broker && go test ./...`. Adapter integration
   tests use testcontainers to start PostgreSQL, Dragonfly, and Valkey and pull images
   if necessary. They do not skip themselves when Docker is unavailable.
+  The NATS integration test starts an embedded server on disposable loopback ports.
   Ensure the daemon is local/disposable, not the production Docker context.
   Alternatively set disposable loopback `TEST_DATABASE_URL`, `TEST_DRAGONFLY_URL`,
   and `TEST_VALKEY_URL` for native backends. PostgreSQL tests create/drop databases
@@ -353,7 +355,7 @@ source remain authoritative for service-specific details.
 - Each service has its own Dockerfile and Compose file. The gateway/broker stacks both
   publish ports 5432 and 8080; run them separately or adjust host port mappings.
 - The parent `docker-compose.yml` builds the first-party services and runs a local auth
-  demo with PostgreSQL, Valkey, Caddy, and traefik/whoami. Copy `.env.example`
+  demo with PostgreSQL, Valkey, NATS, Caddy, and traefik/whoami. Copy `.env.example`
   to `.env` and set separate local `POSTGRES_PASSWORD`, `VALKEY_PASSWORD` and
   `CHESS_BOT_TOKEN` values before starting (the bot token needs 32+ characters).
   Caddy publishes a single loopback HTTP port, `8080`,
@@ -380,7 +382,10 @@ source remain authoritative for service-specific details.
   the gateway uses `REDIS_URI_FROM` with the `valkey` adapter path for credentials.
   Valkey is private to the backend network and uses `VALKEY_IMAGE_TAG` (9.1.0+).
   Database 0 stores broker metadata; 15 other databases are available to apps.
-  The broker waits for both backend health checks. Both stacks persist Valkey
+  Compose generates the NATS identity in `nats_identity` or imports it from
+  `.local/nats/`. The broker waits for PostgreSQL, Valkey and NATS health checks.
+  Both stacks persist NATS resolver claims and JetStream data in `nats_data`.
+  Both stacks persist Valkey
   AOF data and ACLs in `valkey_data`; the broker saves configured ACL files before
   publishing credentials. Initial admin credentials are hashed into the ACL file;
   environment/secret changes alone do not rotate an existing volume's password.

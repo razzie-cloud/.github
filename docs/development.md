@@ -58,7 +58,7 @@ cp .env.example .env
 # Set POSTGRES_PASSWORD and VALKEY_PASSWORD to separate random hex values.
 # Generate each with: openssl rand -hex 24
 # Set CHESS_BOT_TOKEN separately with: openssl rand -hex 32
-make local-auth  # Requires Go 1.27; writes ignored development secrets
+make local-auth  # Requires Go 1.27; writes ignored development broker tokens
 docker compose up --build -d
 docker compose logs access-gateway
 ```
@@ -283,8 +283,7 @@ databases are available to applications. Each first-party consumer mounts its ow
 ID in discovery URLs. `dev/broker-clients.yml` declares exact grants; `make local-auth`
 uses the broker CLI to generate independent ignored development credentials. See
 [broker authentication](database-broker-auth.md) for both Compose modes and production
-TLS. The broker waits for both PostgreSQL
-and Valkey health checks before starting. Caddy
+TLS. The broker waits for PostgreSQL, Valkey and NATS health checks before starting. Caddy
 checks every Sudoku, Chess, Notes, Files and whoami management request,
 including the SSO callback, with the gateway's
 `/forward_auth` endpoint, and Dozzle requests with `/forward_auth/admin`, before
@@ -292,9 +291,17 @@ proxying them. Only Caddy publishes a port, bound to loopback; the broker and
 data stores stay on an internal network. This setup
 is for local development; the Swarm deployment remains under `infra/`.
 
-PostgreSQL, Valkey, and Dozzle use named volumes, preserving accounts, files
+Compose prepares a NATS identity on first startup in both broker auth modes.
+It imports any existing identity from `.local/nats/` and stores the private
+files in `nats_identity`. NATS runs on the private backend network.
+For a new consumer, grant the exact `nats` instance in `dev/broker-clients.yml`,
+rerun `make local-auth`, and fetch the JSON credentials for that instance.
+See the [broker's JetStream reference](../database-broker/docs/reference.md#nats-jetstream).
+
+PostgreSQL, Valkey, NATS and Dozzle use named volumes, preserving accounts, files
 configuration, sessions, broker credentials, and log viewer settings across
-container recreation. Valkey uses AOF with an every-second fsync and a separate
+container recreation. Back up `nats_identity` with the `nats_data` volume,
+which stores resolver claims and JetStream data. Valkey uses AOF with an every-second fsync and a separate
 ACL file; the broker saves ACLs before publishing new credentials. Keep both
 together in backups. The initial admin password is hashed into the ACL file on
 first start; changing `.env` alone does not rotate it in an existing volume.

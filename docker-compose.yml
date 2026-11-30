@@ -83,6 +83,39 @@ services:
       timeout: 2s
       retries: 30
 
+  nats-init:
+    build: &broker-build
+      context: ./database-broker
+      dockerfile: Dockerfile.dev
+      network: host
+    entrypoint: ["go", "run", "./cmd/database-broker"]
+    command: ["nats-prepare", "/identity/nats", "/data", "/workspace/.local/nats"]
+    network_mode: none
+    healthcheck:
+      disable: true
+    volumes:
+      - ./database-broker:/src:ro
+      - broker_go_build:/tmp/go-build
+      - .:/workspace:ro
+      - nats_identity:/identity
+      - nats_data:/data
+
+  nats:
+    image: nats:${NATS_IMAGE_TAG:-2.15.3-alpine}
+    command: ["-c", "/data/nats.conf"]
+    volumes:
+      - nats_data:/data
+    networks:
+      - backend
+    depends_on:
+      nats-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8222/healthz?js-enabled-only=true"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
   database-broker:
     <<: *air
     image: razcloud-database-broker:dev
@@ -91,10 +124,8 @@ services:
       - broker_go_build:/tmp/go-build
       - ./dev/broker-clients.yml:/run/configs/broker_policy.yml:ro
       - ./.local/broker-auth/master:/run/secrets/broker_master:ro
-    build:
-      context: ./database-broker
-      dockerfile: Dockerfile.dev
-      network: host
+      - nats_identity:/run/nats:ro
+    build: *broker-build
     environment:
       AUTH_MODE: token
       AUTH_POLICY_FILE: /run/configs/broker_policy.yml
@@ -102,12 +133,16 @@ services:
       AUTH_KEY_FILES: dev1=/run/secrets/broker_master
       POSTGRES_URI: postgres://broker:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}@postgres:5432/broker?sslmode=disable
       VALKEY_URI: redis://:${VALKEY_PASSWORD:?Set VALKEY_PASSWORD in .env (see .env.example)}@valkey:6379/0
+      NATS_URI: nats://nats:4222
+      NATS_IDENTITY_FILE: /run/nats/nats/broker.json
     networks:
       - backend
     depends_on:
       postgres:
         condition: service_healthy
       valkey:
+        condition: service_healthy
+      nats:
         condition: service_healthy
 
   access-gateway:
@@ -355,6 +390,8 @@ networks:
 volumes:
   postgres_data:
   valkey_data:
+  nats_data:
+  nats_identity:
   dozzle_data:
   broker_go_build:
   gateway_go_build:

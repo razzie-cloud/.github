@@ -9,7 +9,7 @@ use and tracks their independent repositories as Git submodules.
 | Repository | What it does |
 | --- | --- |
 | [access-gateway](access-gateway/README.md) | Passkey accounts, device enrollment, user management, and shared sign-in for protected apps |
-| [database-broker](database-broker/README.md) | Creates per-service PostgreSQL and Valkey databases and returns their connection URIs |
+| [database-broker](database-broker/README.md) | Provisions per-service PostgreSQL databases, Valkey databases, and NATS JetStream accounts |
 | [files](files/README.md) | Browse, upload, and share S3 files, with optional rclone encryption |
 | [notes](notes/README.md) | Markdown notes with user-managed S3 connections, optional rclone encryption, and search |
 | [chess](chess/README.md) | Private guest/bot matches, permanent Sessions/Archive history and curated mate puzzles |
@@ -23,9 +23,10 @@ connection, then connect directly to their data stores. File contents stay in S3
 ## Try it locally
 
 You need Git with GitHub SSH access and Docker with the Compose plugin, using a
-local Docker daemon. Go 1.27 prepares independent development broker
-credentials with `make local-auth`. Sudoku is registered as the `sudoku/`
-submodule; publish its repository and pinned commit before publishing the parent pin.
+local Docker daemon. Go 1.27 prepares scoped development broker credentials with
+`make local-auth`. Compose initializes the NATS identity on startup. Sudoku is
+registered as the `sudoku/` submodule; publish its repository and pinned commit
+before publishing the parent pin.
 
 ```sh
 git clone --recurse-submodules git@github.com:razzie-cloud/.github.git razcloud
