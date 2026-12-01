@@ -143,8 +143,10 @@ source remain authoritative for service-specific details.
   `SHARE_ORIGIN` hostname (`shared-files`), with read-only file/folder access and
   optional password sessions. Shares bind to directory IDs and cascade on deletion.
   Only capability discovery is unscoped; subsequent metadata uses the share owner.
-  Share/storage snapshots cache for 30 seconds per replica; management changes
-  invalidate locally and revocation propagates within that TTL. Connection read-only access takes precedence over directory policy.
+  Share/storage snapshots cache for 30 seconds per replica. Management changes
+  invalidate locally and optional JetStream notifications through `nats/files`
+  clear peer caches. Missed notifications fall back to cache expiry. Connection
+  read-only access takes precedence over directory policy.
 - `POSTGRES_URI_FROM` normally provisions `/v1/instances/postgres/files/uri`.
   Configuration, credentials, and crypt passwords use owner-scoped PostgreSQL
   records. No files-specific secret volume or encryption key is required.

@@ -315,6 +315,7 @@ is for local development; the Swarm deployment remains under `infra/`.
 Compose prepares a NATS identity on first startup in both broker auth modes.
 It imports any existing identity from `.local/nats/` and stores the private
 files in `nats_identity`. NATS runs on the private backend network.
+Files uses the `nats/files` instance for best-effort share cache invalidation.
 For a new consumer, grant the exact `nats` instance in `dev/broker-clients.yml`,
 rerun `make local-auth`, and fetch the JSON credentials for that instance.
 See the [broker's JetStream reference](../database-broker/docs/reference.md#nats-jetstream).
