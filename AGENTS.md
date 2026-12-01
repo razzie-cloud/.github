@@ -1,5 +1,34 @@
 # Development guide
 
+## AI working guidelines
+
+1. **Push only on explicit request.** Never push commits unless the user
+   explicitly asks. A request to implement, fix, test, or commit changes does
+   not authorize pushing them.
+2. **Explain unavoidable impact early.** If the requested work requires a
+   compatibility break, coordinated version upgrades across services, a large
+   refactor, or other substantial risk or impact, explain the requirement and
+   its consequences before implementing it.
+3. **Keep to the requested scope.** Implement only what the user asks for and
+   the changes necessary to make it work. If an additional refactor or feature
+   would make the task easier, explain the proposal instead of silently adding
+   it to the task.
+4. **Be consistent across repositories.** Inspect related implementations in
+   the parent and submodules before choosing an approach. Reuse established
+   patterns for the same problem; introduce differences only when a concrete
+   service requirement justifies them, and explain why.
+5. **Offer to record recurring feedback.** When the user points out a recurring
+   issue, offer to capture the lesson in the relevant instructions or notes so
+   future work can avoid repeating it.
+6. **Research existing solutions before building custom ones.** Consider
+   industry standards, existing project code, and standard library or platform
+   features first. Search for established open-source libraries before
+   implementing custom functionality; assess fit and maintenance cost before
+   adding a dependency.
+7. **Prefer simple, clear solutions.** Choose the smallest complete solution
+   that is easy to understand and maintain. Avoid unnecessary abstractions,
+   configuration, dependencies, and speculative flexibility.
+
 ## Repository skills
 
 Reusable project workflows live in the parent repository's `.agents/skills/`.
@@ -33,7 +62,8 @@ source remain authoritative for service-specific details.
   then stage that component's path in the parent to update its pinned commit.
   A parent commit does not include uncommitted child changes.
 - Make referenced component commits available on their remotes before publishing
-  parent pointer updates. Do not push or deploy unless the task authorizes it.
+  parent pointer updates. Push commits only when explicitly requested by the
+  user; do not deploy unless the task authorizes it.
 - A more specific `AGENTS.md` inside a component applies to that component.
 
 ## Architecture and source map
