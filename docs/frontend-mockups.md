@@ -28,8 +28,10 @@ See [creator verification](../chess/docs/verification.md#match-creators--26-nove
 and the [normal-game screenshot](../chess/docs/screenshots/setup-standard-light-1440.png).
 
 Chess's three production setup forms now also offer Stockfish or Patricia with
-five relative difficulty levels. Switching opponents retains drafts, and custom validation
-retains the selected engine and bot level. See the [desktop bot setup](../chess/docs/screenshots/setup-bot-light-1440.png),
+five relative difficulty levels. The production Opponent dropdown lists each engine
+directly, with a labeled range slider for difficulty. Switching opponents retains
+drafts, and custom validation retains the selected engine and bot level. See the
+[desktop bot setup](../chess/docs/screenshots/setup-bot-light-1440.png),
 [dark mobile setup](../chess/docs/screenshots/setup-bot-dark-390.png) and
 [chess bot worker reference](../chess/docs/bots.md).
 
