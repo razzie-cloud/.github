@@ -392,7 +392,7 @@ component commits before publishing parent commits that reference them.
 Parent pointers record source checkouts independently of deployment releases.
 Service releases do not require version-only commits here or in infra.
 
-To select the newest stable release tags from the service remotes:
+To select the newest stable service releases and published Caddy build:
 
 ```sh
 make latest-tags
@@ -401,19 +401,21 @@ make config
 make deploy
 ```
 
-`latest-tags` uses Bash, Git, awk, and GNU coreutils (`sort -V`). It selects the highest
+`latest-tags` uses Bash, Git, awk, GNU coreutils (`sort -V`), curl, and jq. It selects the highest
 numeric stable release tag (`MAJOR.MINOR.PATCH`, with an optional `v` prefix)
 for the seven platform services (gateway, broker, Files, Notes, Chess, Sudoku
 and landing),
 fetches it into each service repository, and
-writes those image tags to ignored `infra/.env`. UUID, GeoIP and 0x40hues use
+writes those image tags to ignored `infra/.env`. It also selects the newest
+infra tag of the form `caddy-vMAJOR.MINOR.PATCH[-rN]` with a published GHCR
+image and writes its full reference as `CADDY_IMAGE`. UUID, GeoIP and 0x40hues use
 fixed stack defaults with optional overrides in `.env`; this command does not
 query their remotes or change their overrides.
 If an existing file lacks `DOZZLE_IMAGE_TAG`, it adds the default
 from `infra/.env.example`; an existing operator-selected value is preserved.
 It preserves other settings and leaves branches, checkouts, and parent submodule
-pointers unchanged. Prereleases are excluded. Tag discovery does not verify
-that image publishing has finished.
+pointers unchanged. Prereleases are excluded. Application tag discovery checks
+Git releases. Caddy selection also checks the registry manifest.
 
 The file is initialized from `infra/.env.example` when absent. Review it before
 deploying; edit it to pin older releases. `make config` and `make deploy` delegate

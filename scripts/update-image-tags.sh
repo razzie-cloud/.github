@@ -6,6 +6,7 @@ env_file="${1:-$project_root/infra/.env}"
 services=(database-broker access-gateway files notes landing chess sudoku)
 keys=(DATABASE_BROKER_IMAGE_TAG ACCESS_GATEWAY_IMAGE_TAG FILES_IMAGE_TAG NOTES_IMAGE_TAG LANDING_IMAGE_TAG CHESS_IMAGE_TAG SUDOKU_IMAGE_TAG)
 tags=()
+caddy_repo=razzie-cloud/caddy
 
 latest_tag() {
   local repo="$1" refs latest tag ref
@@ -25,14 +26,56 @@ latest_tag() {
   printf '%s\n' "${latest#*$'\t'}"
 }
 
+latest_caddy_tag() {
+  local refs candidates ref tag token status
+  refs="$(git -C "$project_root/infra" ls-remote --tags --refs origin 'refs/tags/caddy-v*')" || return
+  candidates="$(
+    while IFS=$'\t' read -r _ ref; do
+      tag="${ref#refs/tags/caddy-}"
+      if [[ "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-r[1-9][0-9]*)?$ ]]; then
+        printf '%s\n' "$tag"
+      fi
+    done <<< "$refs" | LC_ALL=C sort -Vr
+  )" || return
+  if [[ -z "$candidates" ]]; then
+    printf 'infra: origin has no stable caddy-vMAJOR.MINOR.PATCH[-rN] tags\n' >&2
+    return 1
+  fi
+  token="$(curl -q -fsS --max-time 10 --get --data-urlencode 'service=ghcr.io' \
+    --data-urlencode "scope=repository:$caddy_repo:pull" https://ghcr.io/token |
+    jq -er '.token | strings | select(length > 0)')" || {
+    printf 'Could not get anonymous GHCR pull access for %s\n' "$caddy_repo" >&2
+    return 1
+  }
+  while IFS= read -r tag; do
+    status="$(curl -q -sS --max-time 10 --head --output /dev/null --write-out '%{http_code}' \
+      --header "Authorization: Bearer $token" \
+      --header 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' \
+      "https://ghcr.io/v2/$caddy_repo/manifests/$tag")" || return
+    case "$status" in
+      200) printf '%s\n' "$tag"; return ;;
+      404) continue ;;
+      *)
+        printf 'GHCR returned HTTP %s for %s:%s\n' "$status" "$caddy_repo" "$tag" >&2
+        return 1
+        ;;
+    esac
+  done <<< "$candidates"
+  printf 'No tagged Caddy release has a published GHCR image\n' >&2
+  return 1
+}
+
 # Resolve every service before fetching or changing the environment file.
 for service in "${services[@]}"; do
   tags+=("$(latest_tag "$project_root/$service")")
 done
+caddy_tag="$(latest_caddy_tag)"
+caddy_image="ghcr.io/$caddy_repo:$caddy_tag"
 for index in "${!services[@]}"; do
   git -C "$project_root/${services[index]}" fetch --no-recurse-submodules \
     origin tag "${tags[index]}"
 done
+git -C "$project_root/infra" fetch --no-recurse-submodules origin tag "caddy-$caddy_tag"
 
 dozzle_tag="$(awk -F= '$1 == "DOZZLE_IMAGE_TAG" { print $2; exit }' \
   "$project_root/infra/.env.example")"
@@ -51,9 +94,10 @@ trap '[[ -z "$temporary" ]] || rm -f -- "$temporary"' EXIT
 
 # Replace only service tag assignments, preserving operator settings and comments.
 awk -v broker="${tags[0]}" -v gateway="${tags[1]}" -v files="${tags[2]}" \
-  -v notes="${tags[3]}" -v landing="${tags[4]}" -v chess="${tags[5]}" -v sudoku="${tags[6]}" -v dozzle="$dozzle_tag" '
+  -v notes="${tags[3]}" -v landing="${tags[4]}" -v chess="${tags[5]}" -v sudoku="${tags[6]}" \
+  -v caddy="$caddy_image" -v dozzle="$dozzle_tag" '
   BEGIN {
-    count = split("DATABASE_BROKER_IMAGE_TAG ACCESS_GATEWAY_IMAGE_TAG FILES_IMAGE_TAG NOTES_IMAGE_TAG LANDING_IMAGE_TAG CHESS_IMAGE_TAG SUDOKU_IMAGE_TAG DOZZLE_IMAGE_TAG", keys, " ")
+    count = split("DATABASE_BROKER_IMAGE_TAG ACCESS_GATEWAY_IMAGE_TAG FILES_IMAGE_TAG NOTES_IMAGE_TAG LANDING_IMAGE_TAG CHESS_IMAGE_TAG SUDOKU_IMAGE_TAG CADDY_IMAGE DOZZLE_IMAGE_TAG", keys, " ")
     tags[keys[1]] = broker
     tags[keys[2]] = gateway
     tags[keys[3]] = files
@@ -61,7 +105,8 @@ awk -v broker="${tags[0]}" -v gateway="${tags[1]}" -v files="${tags[2]}" \
     tags[keys[5]] = landing
     tags[keys[6]] = chess
     tags[keys[7]] = sudoku
-    tags[keys[8]] = dozzle
+    tags[keys[8]] = caddy
+    tags[keys[9]] = dozzle
   }
   match($0, /^[[:space:]]*(export[[:space:]]+)?[A-Z_]+[[:space:]]*=/) {
     key = substr($0, 1, RLENGTH)
@@ -90,4 +135,5 @@ temporary=""
 for index in "${!keys[@]}"; do
   printf '%s=%s\n' "${keys[index]}" "${tags[index]}"
 done
-printf 'Updated %s; check image publication before deploying.\n' "$env_file"
+printf 'CADDY_IMAGE=%s\n' "$caddy_image"
+printf 'Updated %s; check application image publication before deploying.\n' "$env_file"

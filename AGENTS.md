@@ -484,8 +484,9 @@ on them, and update this guide when they change.
   tag discovery. Keep other current service versions out of stack files and all
   current versions out of README.md and AGENTS.md. Root `make latest-tags` selects
   the highest stable numeric release tags from the seven platform service remotes
-  (gateway, broker, Files, Notes, Chess, Sudoku and landing)
-  without changing source checkouts or parent pins. Root `make config` and `make deploy` delegate to
+  (gateway, broker, Files, Notes, Chess, Sudoku and landing) and the newest infra
+  Caddy release with a published GHCR image. Source checkouts and parent pins
+  stay in place. Root `make config` and `make deploy` delegate to
   infra's Makefile, which loads and exports the selected environment file.
   `make deploy-latest` combines tag selection and deployment; do not run it as
   validation. Releases need no parent or infra version-only commits. See

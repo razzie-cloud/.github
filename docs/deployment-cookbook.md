@@ -72,11 +72,11 @@ Review `infra/.env` in your editor. Confirm `DOCKER_CONTEXT`, `STACK_NAME`,
 `DOMAIN`, broker settings and third-party image selections. Use simple `KEY=value`
 assignments without shell quoting or secret values.
 
-`latest-tags` selects stable Git releases for the broker, gateway, Files, Notes
-and landing, retaining exact tag spelling. It does not prove image publication,
-check out those releases, change parent submodule pins, or update the inactive
-public apps' overrides. Swarm pulls published images rather than building this
-checkout.
+`latest-tags` selects stable Git releases for the broker, gateway, Files, Notes,
+Chess, Sudoku, and landing. It also checks GHCR for the newest published Caddy
+build from the infra release tags and sets `CADDY_IMAGE`. Application image
+publication is checked during deploy preflight. Existing checkouts, submodule
+pins, and public app overrides are preserved.
 
 `make deploy-latest` combines selection and deployment. During initial setup,
 use separate commands so you can review configuration first. After a preflight
