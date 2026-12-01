@@ -20,30 +20,33 @@ pushes remain published. Tag pushes may trigger release workflows.
 
 ### Chess bots
 
-The main `docker-compose.yml` includes the private Stockfish worker. Set a fresh
+The main `docker-compose.yml` includes the private chess bot worker. Set a fresh
 `CHESS_BOT_TOKEN` of at least 32 characters in the ignored `.env` (generate with
 `openssl rand -hex 32`). Ordinary `docker compose up --build -d` starts it with
 Chess. For an already-running stack, update only these two services with:
 
 ```sh
-docker compose up --build -d --no-deps chess stockfish
+docker compose up --build -d --no-deps chess chess-bot
 ```
 
 The worker runs one search at a time, with a hard 1.25 CPU / 512 MiB limit and
 eight accepted jobs including its current turn. `CHESS_BOT_QUEUE_SIZE` can set
-that limit from 1 to 32. New-game forms offer five difficulties for standard,
-Fischer random and custom games. Bot turns survive worker/Chess restarts in
+that limit from 1 to 32. New-game forms offer Stockfish or Patricia and five
+relative difficulties for standard, Fischer random and custom games. Bot turns survive worker/Chess restarts in
 Chess's PostgreSQL outbox. No engine or webhook port is exposed to the host.
 The worker is also included with the `docker-compose.none.yml` broker-auth
-override and keeps its independent bot token in that mode.
+override and keeps its independent bot token in that mode. When upgrading the
+old Stockfish-only stack, stop old Chess processes before enabling engine
+selection and remove the obsolete Stockfish container after rollout; see the
+[upgrade notes](../chess/docs/bots.md#upgrade-from-the-stockfish-only-worker).
 
-The engine process exits after each search. In a local idle sample on
-27 November 2026, Docker reported about 7 MiB memory and 0.00% CPU across three
+The engine process exits after each search. For the former Stockfish-only image,
+in a local idle sample on 27 November 2026, Docker reported about 7 MiB memory and 0.00% CPU across three
 snapshots; cgroup CPU averaged 0.28% of one core over 13 seconds including health
 checks. The worker process RSS was about 11 MiB; another 86 MiB was reclaimable
 container file cache. Values vary with recent work and cache pressure. The prior
 active saturation check peaked near 209 MiB. These are measurements, not memory
-reservations. See the [worker reference](../chess/docs/stockfish.md).
+reservations. See the [worker reference](../chess/docs/bots.md).
 
 ### Run the complete local stack
 
@@ -65,7 +68,7 @@ docker compose logs access-gateway
 
 Compose builds all seven first-party services with their `Dockerfile.dev` and
 tags them as `razcloud-<service>:dev`. Air automatically rebuilds and restarts
-each service when its source or embedded assets change. The separate Stockfish
+each service when its source or embedded assets change. The separate chess bot
 worker builds from `chess/Dockerfile.bot`; rebuild it after worker source changes.
 
 The public homepage is at <http://localhost:8080>. Compose builds the independent

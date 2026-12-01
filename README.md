@@ -51,8 +51,8 @@ source. See the [Chess service reference](chess/docs/reference.md) and
 the old RazChess route to its own hostname before routing the core Chess service.
 See [Chess release preparation](infra/docs/operations.md#chess-cutover-and-rollback).
 
-The main Compose stack includes a private Stockfish worker for Chess's five bot
-difficulties. It runs one search at a time with 1.25 CPU / 512 MiB limits and a
+The main Compose stack includes a private chess bot worker with Stockfish and
+Patricia for Chess's five relative difficulties. It runs one search at a time with 1.25 CPU / 512 MiB limits and a
 bounded queue. Set `CHESS_BOT_TOKEN` to a random token of at least 32 characters
 in `.env`; Chess and the worker receive the same value. See
 [Chess bots](docs/development.md#chess-bots) for configuration and idle usage.
