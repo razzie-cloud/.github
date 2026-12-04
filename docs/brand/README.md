@@ -51,6 +51,10 @@ Keep copy simple and purposeful across apps and the landing page. Slogans and
 decorative marketing text should only be added when they serve a clear user
 purpose, such as explaining a benefit or guiding a decision. Avoid filler copy.
 
+Page footers sit at the bottom of the viewport when content is short and follow
+the content when it is longer. Use a full-height flex layout, as Landing does,
+and account for the header's actual height, including wrapping on mobile.
+
 Existing machine identifiers retain their current spelling: repository URLs,
 module imports, cookie/session namespaces, database names, Docker context/project
 names, bucket names, and hostnames. Changing those would require separate
