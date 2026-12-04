@@ -43,6 +43,10 @@ active copies and saved preview screenshots when a supplied image changes.
 Mockup buttons use navy; warm gold distinguishes the active navigation item.
 Green badges continue to represent statuses such as writable access.
 
+Keep copy simple and purposeful across apps and the landing page. Slogans and
+decorative marketing text should only be added when they serve a clear user
+purpose, such as explaining a benefit or guiding a decision. Avoid filler copy.
+
 Existing machine identifiers retain their current spelling: repository URLs,
 module imports, cookie/session namespaces, database names, Docker context/project
 names, bucket names, and hostnames. Changing those would require separate
@@ -83,6 +87,12 @@ use the public issuer pinned by gateway key discovery, never the private
 `gatewayidentity.AccountURL` helpers remain synchronized. Legacy proxy mode
 uses `auth.<LANDING_ORIGIN host>` with the same scheme/port; invalid or IP-only
 cloud-home settings fall back to `https://auth.razzie.cloud/`.
+
+Authenticated Home keeps the shield, a username linking directly to the public
+gateway account page, and a muted gold Administrator badge. It has no account
+dropdown. This Landing-specific layout uses `landing.css`; the shared
+`account-header.css` copies stay identical.
+
 The administrator badge uses the current database role in Gateway and the
 verified signed admin claim in consuming apps; unsigned role headers grant none.
 Public share and anonymous shells omit the signed-in identity. Gateway account

@@ -29,6 +29,10 @@
    that is easy to understand and maintain. Avoid unnecessary abstractions,
    configuration, dependencies, and speculative flexibility.
 
+   Keep interface copy simple. Add slogans or decorative marketing copy only
+   when they serve a clear purpose for the user; do not fill space with them.
+   This applies across apps and the landing page.
+
 8. **Keep the first-run launch path complete.** When adding an app or a local
    prerequisite, make `make local-up` prepare it before containers start. Do not
    leave users to discover missing token mounts or manual setup steps through
