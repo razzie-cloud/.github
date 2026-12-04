@@ -44,7 +44,13 @@ Other browser engines and physical touch devices were not exercised.
 `git@github.com:razzie-cloud/planner.git`. Its initial commit remains local and must
 be published before the parent pin; see the [repository handoff](../planner/README.md#repository-status).
 Production now implements this design with signed Gateway identity, PostgreSQL
-state, revision-checked ordering and the embedded UI. See the
+state, revision-checked ordering and the embedded UI. The production follow-up
+uses gold hover/focus outlines and whole-card opening, safe Markdown descriptions,
+colored top borders with attached down-chevron color tabs, twelve colors in a
+4×3 picker, and per-column counts inside colored circles. New boards use a
+centered dialog, and board deletion requires confirmation and a current revision.
+The static concept pages above retain the earlier circle/inline-panel proposal;
+current production previews live in Planner's `docs/screenshots/`. See the
 [service reference](../planner/docs/reference.md) and
 [production verification](../planner/docs/verification.md). The design fixtures
 remain independent browser-tab samples. Production passed build/vet/full/race

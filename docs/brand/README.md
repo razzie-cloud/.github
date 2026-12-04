@@ -43,6 +43,10 @@ active copies and saved preview screenshots when a supplied image changes.
 Mockup buttons use navy; warm gold distinguishes the active navigation item.
 Green badges continue to represent statuses such as writable access.
 
+Interactive cards and tiles have a gold outline on hover and keyboard focus.
+Their whole surface opens the primary destination or editor, while nested
+controls and Markdown links retain their own actions. Avoid title-only targets.
+
 Keep copy simple and purposeful across apps and the landing page. Slogans and
 decorative marketing text should only be added when they serve a clear user
 purpose, such as explaining a benefit or guiding a decision. Avoid filler copy.

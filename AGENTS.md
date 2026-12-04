@@ -29,6 +29,11 @@
    that is easy to understand and maintain. Avoid unnecessary abstractions,
    configuration, dependencies, and speculative flexibility.
 
+   Interactive cards and board tiles must have a gold outline on hover and
+   keyboard focus, with the whole card opening its primary destination or editor.
+   Keep nested controls and Markdown links independently usable; do not make
+   users discover that only the title is clickable.
+
    Keep interface copy simple. Add slogans or decorative marketing copy only
    when they serve a clear purpose for the user; do not fill space with them.
    This applies across apps and the landing page.
@@ -89,7 +94,7 @@ source remain authoritative for service-specific details.
   card edits and colors. Stale writes retain drafts and require explicit reload;
   idempotent creation retries do not duplicate records. Back up the whole database.
 - The embedded PicoCSS/HTMX UI implements the reviewed manual board: native drag
-  and click/keyboard placement, inline creation, Markdown and six color swatches.
+  and click/keyboard placement, inline creation, Markdown and twelve color swatches.
   Reordering a column carries its cards and open composer. App navigation retains
   the header and guards drafts; history restores fresh data. Mockups stay separate.
 - Compose uses `planner.localhost`, a dedicated `postgres/planner` grant, Air and
