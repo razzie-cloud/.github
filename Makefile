@@ -4,7 +4,7 @@ INFRA_ENV_FILE ?= $(CURDIR)/infra/.env
 .PHONY: help status push latest-tags config config-extra deploy deploy-extra deploy-latest broker-pki postgres-upgrade
 
 help:
-	@printf '%s\n' 'make status         Show subrepo branches, changed files and unpushed commits (local refs)' 'make push           Show status, then offer to push subrepo branches and all tags (Y/N)' 'make latest-tags    Fetch stable service tags and the newest published Caddy tag' 'make broker-pki     Prepare an internal broker CA and TLS secret' 'make postgres-upgrade  Back up and upgrade PostgreSQL with Caddy offline' 'make config         Validate and render the Swarm stack' 'make deploy         Deploy the core stack with the selected tags' 'make config-extra   Validate extra apps without deploying' 'make deploy-extra   Fetch broker credentials and deploy extra apps' 'make deploy-latest  Select the latest tags and deploy'
+	@printf '%s\n' 'make local-up       Prepare local configuration/tokens, build and start Compose' 'make local-auth     Prepare development broker credentials without starting containers' 'make status         Show subrepo branches, changed files and unpushed commits (local refs)' 'make push           Show status, then offer to push subrepo branches and all tags (Y/N)' 'make latest-tags    Fetch stable service tags and the newest published Caddy tag' 'make broker-pki     Prepare an internal broker CA and TLS secret' 'make postgres-upgrade  Back up and upgrade PostgreSQL with Caddy offline' 'make config         Validate and render the Swarm stack' 'make deploy         Deploy the core stack with the selected tags' 'make config-extra   Validate extra apps without deploying' 'make deploy-extra   Fetch broker credentials and deploy extra apps' 'make deploy-latest  Select the latest tags and deploy'
 
 status:
 	@git submodule foreach --recursive '\
@@ -46,6 +46,10 @@ config config-extra deploy deploy-extra broker-pki postgres-upgrade:
 deploy-latest: latest-tags
 	$(MAKE) -C infra ENV_FILE="$(abspath $(INFRA_ENV_FILE))" deploy
 
-.PHONY: local-auth
+.PHONY: local-up local-auth
+local-up:
+	@command -v go >/dev/null 2>&1 || { printf '%s\n' 'Install Go 1.27 or newer, then retry make local-up.' >&2; exit 1; }
+	go run scripts/local-up.go
+
 local-auth:
 	go -C database-broker run ./scripts/prepare-dev-auth.go --policy "$(CURDIR)/dev/broker-clients.yml" --directory "$(CURDIR)/.local/broker-auth" --deployment-id razzie-cloud-development

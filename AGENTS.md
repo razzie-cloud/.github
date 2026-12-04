@@ -29,6 +29,12 @@
    that is easy to understand and maintain. Avoid unnecessary abstractions,
    configuration, dependencies, and speculative flexibility.
 
+8. **Keep the first-run launch path complete.** When adding an app or a local
+   prerequisite, make `make local-up` prepare it before containers start. Do not
+   leave users to discover missing token mounts or manual setup steps through
+   Docker errors. Preserve existing settings, credentials and volumes, and test
+   the startup path with isolated fixtures.
+
 ## Repository skills
 
 Reusable project workflows live in the parent repository's `.agents/skills/`.
@@ -46,7 +52,7 @@ source remain authoritative for service-specific details.
 ## Repository boundaries and Git workflow
 
 - This is the Razzie Cloud parent repository. `access-gateway/`, `database-broker/`, `files/`,
-  `notes/`, `chess/`, `sudoku/`, `landing/`, and `infra/` are Git submodules with separate histories and GitHub remotes
+  `notes/`, `chess/`, `sudoku/`, `planner/`, `landing/`, and `infra/` are Git submodules with separate histories and GitHub remotes
   under `razzie-cloud`. Use standard `git submodule` commands.
 - Keep root documentation and coordination files in the parent. Change service
   code and deployment files in their owning submodule. Do not copy child source
@@ -67,6 +73,28 @@ source remain authoritative for service-specific details.
 - A more specific `AGENTS.md` inside a component applies to that component.
 
 ## Architecture and source map
+
+### planner
+
+- Independent `github.com/razzie-cloud/planner` Go module, registered as `planner/`
+  with origin `git@github.com:razzie-cloud/planner.git`. Read its `AGENTS.md`,
+  [service reference](planner/docs/reference.md) and [verification record](planner/docs/verification.md).
+- Signed Gateway UUIDs scope PostgreSQL types, boards and cards. Board types are
+  immutable creation templates; each new board copies named columns with stable
+  UUIDs. One locked JSONB board document and revision serialize card/column moves,
+  card edits and colors. Stale writes retain drafts and require explicit reload;
+  idempotent creation retries do not duplicate records. Back up the whole database.
+- The embedded PicoCSS/HTMX UI implements the reviewed manual board: native drag
+  and click/keyboard placement, inline creation, Markdown and six color swatches.
+  Reordering a column carries its cards and open composer. App navigation retains
+  the header and guards drafts; history restores fresh data. Mockups stay separate.
+- Compose uses `planner.localhost`, a dedicated `postgres/planner` grant, Air and
+  signed identity. Swarm runs two replicas, with the same PostgreSQL authority and
+  a scoped broker token. `PLANNER_IMAGE_TAG` follows ordinary first-party release
+  selection. Publish component/infra commits and an image before publishing pins
+  or deploying; no push or deployment is implied by implementation.
+- Run build/vet/full/race checks inside Planner. PostgreSQL/browser coverage uses
+  disposable loopback `TEST_DATABASE_URL` and `CHROMIUM_EXECUTABLE_PATH`.
 
 ### access-gateway
 
@@ -364,6 +392,13 @@ source remain authoritative for service-specific details.
 
 ## Local development and verification
 
+- `make local-up` is the supported first-run/repeat launch command. It initializes
+  missing components, creates private first-use `.env` credentials, regenerates
+  current development broker tokens, validates Compose and starts with health
+  waiting. It preserves existing configuration, credentials and volumes and
+  rejects remote Docker endpoints. `make local-auth` remains preparation-only.
+  Check the helper with `go test scripts/local-up.go scripts/local-up_test.go`.
+
 - All service Go modules and the infra helper module declare Go 1.27. Run module commands inside the relevant
   submodule; the parent has no `go.mod` or `go.work`.
 - Format changed Go files with `gofmt`. For service changes run `go build ./...`
@@ -389,7 +424,7 @@ source remain authoritative for service-specific details.
 - Each service has its own Dockerfile and Compose file. The gateway/broker stacks both
   publish ports 5432 and 8080; run them separately or adjust host port mappings.
 - The parent `docker-compose.yml` builds the first-party services and runs a local auth
-  demo with PostgreSQL, Valkey, NATS, Caddy, and traefik/whoami. Copy `.env.example`
+  demo with PostgreSQL, Valkey, NATS, Caddy, and traefik/whoami. Use `make local-up` for setup and startup. For manual setup, copy `.env.example`
   to `.env` and set separate local `POSTGRES_PASSWORD`, `VALKEY_PASSWORD` and
   `CHESS_BOT_TOKEN` values before starting (the bot token needs 32+ characters).
   Caddy publishes a single loopback HTTP port, `8080`,
@@ -402,7 +437,7 @@ source remain authoritative for service-specific details.
   runtime domain/port settings and an optional app-list JSON mount. The main
   stack includes the private chess bot worker; it uses `chess/Dockerfile.bot`,
   without Air or a source mount. Chess and the bot worker share `CHESS_BOT_TOKEN`.
-  The main Compose file uses Air-based automatic recompilation in all seven
+  The main Compose file uses Air-based automatic recompilation in all eight
   first-party services. Each component owns
   its `Dockerfile.dev` and `.air.toml`; read-only source mounts include embedded
   assets, while binaries/logs and named build caches stay outside the checkout.
@@ -516,7 +551,7 @@ on them, and update this guide when they change.
   GeoIP and 0x40hues use fixed extra YAML defaults with optional overrides and are excluded from
   tag discovery. Keep other current service versions out of stack files and all
   current versions out of README.md and AGENTS.md. Root `make latest-tags` selects
-  the highest stable numeric release tags from the seven platform service remotes
+  the highest stable numeric release tags from the eight platform service remotes
   (gateway, broker, Files, Notes, Chess, Sudoku and landing) and the newest infra
   Caddy release with a published GHCR image. Source checkouts and parent pins
   stay in place. Root `make config` and `make deploy` delegate to

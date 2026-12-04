@@ -41,3 +41,10 @@ services:
       - sudoku_go_build:/tmp/go-build
     environment:
       BROKER_TOKEN_FILE: ""
+
+  planner:
+    volumes: !override
+      - ./planner:/src:ro
+      - planner_go_build:/tmp/go-build
+    environment:
+      BROKER_TOKEN_FILE: ""

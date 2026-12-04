@@ -19,7 +19,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUBLIC_HOSTS = (
     "localhost", "auth.localhost", "home.localhost", "files.localhost",
     "shared-files.localhost", "notes.localhost", "chess.localhost",
-    "shared-chess.localhost", "sudoku.localhost",
+    "shared-chess.localhost", "sudoku.localhost", "planner.localhost",
 )
 COUNTS = collections.Counter()
 
@@ -151,7 +151,7 @@ def main(binary):
         source = (ROOT / "Caddyfile").read_text().replace(
             "admin off", f"admin 127.0.0.1:{admin}\n\tdefault_bind 127.0.0.1")
         source = source.replace("/etc/caddy/static-assets.caddy", str(snippets))
-        for name in ("access-gateway", "landing", "files", "notes", "chess", "sudoku", "dozzle"):
+        for name in ("access-gateway", "landing", "files", "notes", "chess", "sudoku", "planner", "dozzle"):
             source = source.replace(f"{name}:8080", destination)
         config.write_text(source)
 

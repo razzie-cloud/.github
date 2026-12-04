@@ -19,6 +19,8 @@ Exact copies of `razzie-cloud-logo-small.png` are kept at these paths in the par
 - `access-gateway/internal/web/static/razzie-cloud-logo.png`
 - `files/internal/web/static/razzie-cloud-logo.png`
 - `notes/docs/mockups/assets/razzie-cloud-logo.png` (static mockups)
+- `planner/docs/mockups/assets/razzie-cloud-logo.png` (static mockups)
+- `planner/internal/web/static/razzie-cloud-logo.png`
 - `notes/internal/web/static/razzie-cloud-logo.png`
 - `chess/internal/web/static/razzie-cloud-logo.png`
 - `sudoku/internal/web/static/razzie-cloud-logo.png`
@@ -64,7 +66,7 @@ have no role badge. Keep the shield and username visible on mobile; truncate
 long usernames within the available space rather than widening the page.
 Use the shared spacing, sizes, colors and focus treatment from
 [`account-header.css`](../../access-gateway/internal/web/static/account-header.css).
-The Files/Notes/Chess/Sudoku/Landing copies must remain identical. Use the existing local SVG, PicoCSS
+The Files/Notes/Chess/Sudoku/Landing and Planner runtime/mockup copies must remain identical. Use the existing local SVG, PicoCSS
 and escaped Go templates; keep each independently deployable service's assets local.
 
 The identity markup is `.identity` containing the shield and `.identity-copy`;

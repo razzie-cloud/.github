@@ -52,27 +52,58 @@ reservations. See the [worker reference](../chess/docs/bots.md).
 
 Run the commands in this guide from the parent repository root.
 
-With the submodules checked out and
-Docker Compose installed, run these commands
-from the project root against your local Docker daemon:
+With Go 1.27+, Git/GitHub SSH access, and Docker Compose installed, use:
 
 ```sh
-cp .env.example .env
-# Set POSTGRES_PASSWORD and VALKEY_PASSWORD to separate random hex values.
-# Generate each with: openssl rand -hex 24
-# Set CHESS_BOT_TOKEN separately with: openssl rand -hex 32
-make local-auth  # Requires Go 1.27; writes ignored development broker tokens
-docker compose up --build -d
-docker compose logs access-gateway
+make local-up
 ```
 
-Compose builds all seven first-party services with their `Dockerfile.dev` and
+The helper in `scripts/local-up.go` checks the local Docker endpoint and daemon,
+initializes only missing submodules at their pinned commits, and creates `.env`
+from the example when absent. New configuration gets independent random PostgreSQL,
+Valkey, chess-bot and S3-demo credentials plus the host user/group IDs. Explicit
+credential environment overrides are retained in a new file. `.env` is created
+with mode 0600; an existing file is never rewritten or used to rotate initialized
+backend passwords.
+
+Every launch prepares development broker credentials from the current policy,
+including tokens for newly added apps such as Planner. Existing credential contents
+stay unchanged. It validates Compose before creating containers, then runs
+`up --build --detach --wait --wait-timeout 300`. Startup errors stop the helper and
+show container status plus a targeted logs command. Builds may take several minutes.
+It never switches Docker contexts, resets submodule checkouts or removes volumes.
+
+For advanced/manual startup with an existing valid `.env`, the equivalent is:
+
+```sh
+make local-auth
+docker compose config --quiet
+docker compose up --build --detach --wait --wait-timeout 300
+```
+
+After changing the broker client policy, rerun `make local-up` (or `make local-auth`
+when managing containers yourself). Do not start token-authenticated services
+before generating their bind-mounted credentials. If an existing `.env` is invalid,
+fix the reported values explicitly; changing an environment password alone does
+not rotate a password already stored in PostgreSQL or Valkey.
+
+Check the helper without starting real containers:
+
+```sh
+go test scripts/local-up.go scripts/local-up_test.go
+bash scripts/test-local-auth.sh
+```
+
+The startup fixtures cover a fresh checkout, preserved settings, missing submodules,
+new token preparation, local/remote Docker endpoints and early failure/retry.
+
+Compose builds all eight first-party services with their `Dockerfile.dev` and
 tags them as `razcloud-<service>:dev`. Air automatically rebuilds and restarts
 each service when its source or embedded assets change. The separate chess bot
 worker builds from `chess/Dockerfile.bot`; rebuild it after worker source changes.
 
 The public homepage is at <http://localhost:8080>. Compose builds the independent
-`landing/` submodule. Its optional `LANDING_APPS_FILE` JSON mount defaults to the example containing Files, Notes, Chess and Sudoku. Domain, scheme and `LOCAL_PORT` are rendered at container
+`landing/` submodule. Its optional `LANDING_APPS_FILE` JSON mount defaults to the example containing Files, Notes, Chess, Sudoku and Planner. Domain, scheme and `LOCAL_PORT` are rendered at container
 startup. Recreate containers after port or external config changes; Air handles
 source and asset changes automatically. One landing service uses `PAGE_MODE=both`
 to serve the public apex and <http://home.localhost:8080> by Host on the same port.
@@ -80,7 +111,7 @@ Home requires signed identity; Compose waits for gateway readiness before starti
 landing. Both pages share startup and restart availability. After upgrading from
 two containers, explicitly remove the obsolete Home container after rollout.
 Home uses forward auth for HTML and callbacks. Gateway `HOME_ORIGIN` sends direct sign-ins
-there; app SSO retains its requested destination. Files, Notes, Chess and Sudoku receive Home as
+there; app SSO retains its requested destination. Files, Notes, Chess, Sudoku and Planner receive Home as
 `LANDING_ORIGIN`. Gateway receives the public landing origin and uses HOME_ORIGIN
 for its signed-in logo; sign-out switches it back to the public landing page.
 The service name opens the app. Home links to gateway device/session management.
@@ -133,7 +164,7 @@ setup against a trusted local daemon.
 ### Static asset caching
 
 Compose builds a custom Caddy image from `infra/caddy`. Bundled GET/HEAD
-assets for Landing, Home, Gateway, Files, Notes, Chess and Sudoku go directly
+assets for Landing, Home, Gateway, Files, Notes, Chess, Sudoku and Planner go directly
 to the embedded file handlers. Caddy strips identity and credentials on these
 branches. Share content, HTML and application requests use their normal routes.
 Dozzle checks the current admin role before sending build files through the
@@ -154,7 +185,7 @@ loopback regression test. For the production mount, promotion and rollback, see
 ### Automatic recompilation
 
 The main Compose file uses development images for Gateway, Broker, Files,
-Notes, Chess, Sudoku and Landing. After the initial `.env` and `make local-auth` setup:
+Notes, Chess, Sudoku, Planner and Landing. After the initial `.env` and `make local-auth` setup:
 
 ```sh
 docker compose up --build -d
@@ -168,7 +199,7 @@ service survives container recreation. Polling supports Docker Desktop and WSL
 mounts. The first compilation can take longer; development health checks allow
 three minutes before counting failures.
 
-Files, Notes, Chess, Sudoku and Landing development images run as `DEV_UID:DEV_GID`
+Files, Notes, Chess, Sudoku, Planner and Landing development images run as `DEV_UID:DEV_GID`
 (both default to 1000) so they can read source files restricted to your host
 user. Set these in `.env` to `id -u` / `id -g` before the first build if needed;
 standalone builds accept the same values as Docker build arguments. Broker and
@@ -294,11 +325,11 @@ following Files; notebook lookups remain owner-scoped. See
 
 ### Local stack internals and cleanup
 
-The root [docker-compose.yml](../docker-compose.yml) builds all seven first-party
+The root [docker-compose.yml](../docker-compose.yml) builds all eight first-party
 services from their independent checkouts using `Dockerfile.dev`, with read-only source
 mounts and named Go build caches for automatic recompilation.
 The homepage joins only the web network, is public, and has no database dependency.
-The broker provisions PostgreSQL databases for Gateway, Files, Notes, Chess and Sudoku
+The broker provisions PostgreSQL databases for Gateway, Files, Notes, Chess, Sudoku and Planner
 and the gateway's numbered Valkey database. The gateway discovers
 its credentials through `REDIS_URI_FROM` using `/v1/instances/valkey/access_gateway/uri`.
 Valkey requires the local `VALKEY_PASSWORD`; `VALKEY_IMAGE_TAG` selects a 9.1.0+
@@ -308,7 +339,7 @@ ID in discovery URLs. `dev/broker-clients.yml` declares exact grants; `make loca
 uses the broker CLI to generate independent ignored development credentials. See
 [broker authentication](database-broker-auth.md) for both Compose modes and production
 TLS. The broker waits for PostgreSQL, Valkey and NATS health checks before starting. Caddy
-checks every Sudoku, Chess, Notes, Files and whoami management request,
+checks every Planner, Sudoku, Chess, Notes, Files and whoami management request,
 including the SSO callback, with the gateway's
 `/forward_auth` endpoint, and Dozzle requests with `/forward_auth/admin`, before
 proxying them. Only Caddy publishes a port, bound to loopback; the broker and
@@ -356,7 +387,7 @@ its loopback `HEALTH_PORT` (default `8081`). Probes return exit code 0 only for
 HTTP 200 and time out after two seconds. Existing runtime user IDs are preserved
 so mounted broker secrets keep their access permissions.
 
-All seven platform Go modules, including the landing service, declare Go 1.27. Run Go
+All eight platform Go modules, including the landing service, declare Go 1.27. Run Go
 commands from the individual service directory; this parent has no Go module or workspace.
 
 ```sh
@@ -407,7 +438,7 @@ make deploy
 
 `latest-tags` uses Bash, Git, awk, GNU coreutils (`sort -V`), curl, and jq. It selects the highest
 numeric stable release tag (`MAJOR.MINOR.PATCH`, with an optional `v` prefix)
-for the seven platform services (gateway, broker, Files, Notes, Chess, Sudoku
+for the eight platform services (gateway, broker, Files, Notes, Chess, Sudoku, Planner
 and landing),
 fetches it into each service repository, and
 writes those image tags to ignored `infra/.env`. It also selects the newest
@@ -442,3 +473,14 @@ Redis/Valkey with overlapping public keys. Discovery outages cannot extend trust
 past cached expiry. Upgrade/publish the gateway before enabling verification in
 Files/Notes; select published images before rollout. See the gateway's
 [signed identity contract](https://github.com/razzie-cloud/access-gateway/blob/master/docs/reference.md#signed-proxy-identity).
+
+## Planner
+
+Planner serves the reviewed manual ticket boards at `http://planner.localhost:8080`.
+Run `make local-auth` after updating the broker policy so its new `planner.token`
+exists, then use the usual Compose build/start workflow. It owns a dedicated
+`postgres/planner` database, verifies Gateway assertions and needs no S3/Valkey
+backend. Existing data remains in PostgreSQL; back it up with the other app databases.
+See the [service reference](../planner/docs/reference.md) and
+[verification record](../planner/docs/verification.md). Its component/infra commits
+and image must be published before a remotely usable parent pin or Swarm rollout.

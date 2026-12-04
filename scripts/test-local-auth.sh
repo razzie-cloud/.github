@@ -17,11 +17,16 @@ prepare
 [[ "$(stat -c %a "$fixture_root/auth/sudoku.token")" == 444 ]]
 [[ -s "$fixture_root/auth/sudoku.token" ]]
 ! cmp -s "$fixture_root/auth/chess.token" "$fixture_root/auth/sudoku.token"
+[[ "$(stat -c %a "$fixture_root/auth/planner.token")" == 444 ]]
+[[ -s "$fixture_root/auth/planner.token" ]]
+! cmp -s "$fixture_root/auth/sudoku.token" "$fixture_root/auth/planner.token"
+cp "$fixture_root/auth/planner.token" "$fixture_root/planner.before"
 cp "$fixture_root/auth/master" "$fixture_root/master.before"
 cp "$fixture_root/auth/chess.token" "$fixture_root/chess.before"
 cp "$fixture_root/auth/sudoku.token" "$fixture_root/sudoku.before"
 prepare
+cmp "$fixture_root/auth/planner.token" "$fixture_root/planner.before"
 cmp "$fixture_root/auth/master" "$fixture_root/master.before"
 cmp "$fixture_root/auth/chess.token" "$fixture_root/chess.before"
 cmp "$fixture_root/auth/sudoku.token" "$fixture_root/sudoku.before"
-printf 'Development auth fixtures passed (Chess and Sudoku tokens, private permissions, idempotent regeneration).\n'
+printf 'Development auth fixtures passed (Chess, Sudoku and Planner tokens, private permissions, idempotent regeneration).\n'

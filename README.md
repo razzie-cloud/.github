@@ -14,6 +14,7 @@ use and tracks their independent repositories as Git submodules.
 | [notes](notes/README.md) | Markdown notes with user-managed S3 connections, optional rclone encryption, and search |
 | [chess](chess/README.md) | Private guest/bot matches, permanent Sessions/Archive history and curated mate puzzles |
 | [sudoku](sudoku/README.md) | Five random-game difficulties, saved attempts, and numbered puzzle collections |
+| [planner](planner/README.md) | Private manual ticket boards, reusable types, Markdown cards and color swatches |
 | [landing](landing/README.md) | Public landing page and authenticated Home with personal welcome and app links |
 | [infra](infra/README.md) | Deploys the platform with Docker Swarm and Caddy; includes optional NixOS host configuration |
 
@@ -22,26 +23,28 @@ connection, then connect directly to their data stores. File contents stay in S3
 
 ## Try it locally
 
-You need Git with GitHub SSH access and Docker with the Compose plugin, using a
-local Docker daemon. Go 1.27 prepares scoped development broker credentials with
-`make local-auth`. Compose initializes the NATS identity on startup. Sudoku is
-registered as the `sudoku/` submodule; publish its repository and pinned commit
-before publishing the parent pin.
+You need Git with GitHub SSH access, Go 1.27 or newer, and Docker with the
+Compose plugin connected to a local daemon.
 
 ```sh
 git clone --recurse-submodules git@github.com:razzie-cloud/.github.git razcloud
 cd razcloud
-cp .env.example .env
-# Set POSTGRES_PASSWORD and VALKEY_PASSWORD to separate random hex values.
-# Generate each with: openssl rand -hex 24
-# Set CHESS_BOT_TOKEN separately with: openssl rand -hex 32
-make local-auth
-docker compose up --build -d
-docker compose logs access-gateway
+make local-up
 ```
 
-For an existing checkout, initialize missing components with
-`git submodule update --init --recursive` after checking for local changes.
+`make local-up` initializes missing submodules at their pinned commits, creates a
+private `.env` with separate random development credentials if none exists,
+prepares broker tokens for every current app, validates Compose, and builds/starts
+the stack with health checks. It also sets host user/group IDs for new dev images.
+Existing `.env` files, database credentials and volumes are preserved. Run it again
+after adding or updating apps; new broker tokens are prepared automatically.
+
+The first build can take several minutes. Once ready, open <http://localhost:8080>
+(or the port selected by `LOCAL_PORT`). For your first account, find the bootstrap
+event with `docker compose logs access-gateway`, then follow the sign-in steps below.
+`make local-auth` remains available to prepare credentials without starting containers.
+See [local startup details](docs/development.md#run-the-complete-local-stack) for
+manual startup, troubleshooting and the helper's isolated checks.
 
 Chess is registered as the `chess/` submodule. Its intended remote and component
 commits must be published before the parent pin can be cloned elsewhere, and its
@@ -53,8 +56,9 @@ See [Chess release preparation](infra/docs/operations.md#chess-cutover-and-rollb
 
 The main Compose stack includes a private chess bot worker with Stockfish and
 Patricia for Chess's five relative difficulties. It runs one search at a time with 1.25 CPU / 512 MiB limits and a
-bounded queue. Set `CHESS_BOT_TOKEN` to a random token of at least 32 characters
-in `.env`; Chess and the worker receive the same value. See
+bounded queue. `make local-up` generates `CHESS_BOT_TOKEN` for a new `.env`;
+Chess and the worker receive the same value. Manual configurations need a separate
+random token of at least 32 characters. See
 [Chess bots](docs/development.md#chess-bots) for configuration and idle usage.
 
 Sudoku uses the ordinary Gateway sign-in flow and a dedicated PostgreSQL
@@ -81,6 +85,7 @@ then sign in. The token is logged only once when generated.
 | <http://notes.localhost:8080> | Notes: create notebooks on your S3 connections |
 | <http://chess.localhost:8080> | Chess: create private matches, manage history and solve puzzles |
 | <http://shared-chess.localhost:8080> | Guest playing/viewing links only; the root returns 404 |
+| <http://planner.localhost:8080> | Planner: create boards and move Markdown cards by hand |
 | <http://sudoku.localhost:8080> | Sudoku: generate a game or resume a saved game or puzzle |
 | <http://logs.localhost:8080> | Dozzle: view container logs as an administrator |
 | <http://shared-files.localhost:8080> | Public share host: open a link created in Files; the root returns 404 |
@@ -115,6 +120,11 @@ and Swarm maintenance are listed in [repository skills](AGENTS.md#repository-ski
 
 See the [brand assets](docs/brand/README.md) and
 [frontend design mockups](docs/frontend-mockups.md) for the visual identity.
+
+Planner implements the [reviewed board design](planner/docs/mockups/README.md)
+in its own [submodule](planner/README.md). Local Compose serves it at
+`http://planner.localhost:8080`; Swarm uses `PLANNER_IMAGE_TAG`. Component and infra
+commits and the image must be published before publishing parent pins or deploying.
 
 Notes is available at `http://notes.localhost:8080` in local Compose and
 `https://notes.<DOMAIN>` in Swarm. Start the local `storage-demo` profile with

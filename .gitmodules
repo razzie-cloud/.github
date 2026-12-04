@@ -22,3 +22,6 @@
 [submodule "sudoku"]
 	path = sudoku
 	url = git@github.com:razzie-cloud/sudoku.git
+[submodule "planner"]
+	path = planner
+	url = git@github.com:razzie-cloud/planner.git

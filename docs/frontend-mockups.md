@@ -1,5 +1,56 @@
 # Frontend design mockups
 
+## Planner board proposal
+
+Planner’s [light board](../planner/docs/mockups/index.html) and
+[dark board](../planner/docs/mockups/dark/index.html) now use direct card and
+column manipulation. Drag a card to its new position or a column’s grip to move
+it with its cards. Clicking a grip reveals **Place here** destinations for
+keyboard/tap use; movement opens no dialog. Card creation is inline, with optional
+Markdown under **Add description**. One detailed editor remains for existing cards.
+
+Each card shows a single color circle. Clicking it opens six swatches in an
+anchored native popover, with a checkmark for the current choice, accessible color
+names, arrow-key navigation and Escape/outside dismissal. Choosing a swatch applies
+it without a second Save step. Generated IDs, repeated Move links, color dropdowns,
+colored card borders and duplicate Add card controls have been removed.
+
+[Your boards](../planner/docs/mockups/boards.html) previews actual column names
+and card counts, alongside each board’s total cards/columns. Board creation uses
+an inline contextual panel. [Board types](../planner/docs/mockups/board-types.html)
+keep Simple, Kanban and Weekly plan defaults, plus custom names, optional Markdown
+and a variable ordered column list. Grips replace the editor’s up/down buttons.
+Column reordering preserves each card’s column and an open composer’s draft.
+
+See the [UX rationale and screen guide](../planner/docs/mockups/README.md#ux-cleanup),
+[desktop board](../planner/docs/mockups/index-desktop.png),
+[named board previews](../planner/docs/mockups/boards-desktop.png),
+[dark mobile color popup](../planner/docs/mockups/dark/color-picker-mobile.png) and
+[custom type editor](../planner/docs/mockups/type-editor-desktop.png).
+
+Brave/Chromium passed all three full pages and the empty-board state in both
+themes at 320/390/768/1440 pixels (32 layouts). Checks cover contained scrolling,
+inline creation, swatch positioning/selection and Escape/focus, six-column custom
+types, safe Markdown, detailed card editing, native card/column mouse dragging,
+click/keyboard placement, column/card association, draft retention, themes,
+first use and failed-receipt retry. All 420 requests were local GETs without
+submitted draft values; no unexpected browser/CSP errors or failed responses
+occurred. Forty screenshots were saved; representative desktop/mobile views were
+visually reviewed. HTML local references, unique IDs, exact shared assets and
+whitespace checks passed. Temporary fixture servers and browsers were closed.
+Other browser engines and physical touch devices were not exercised.
+
+`planner/` is registered as a Git submodule using
+`git@github.com:razzie-cloud/planner.git`. Its initial commit remains local and must
+be published before the parent pin; see the [repository handoff](../planner/README.md#repository-status).
+Production now implements this design with signed Gateway identity, PostgreSQL
+state, revision-checked ordering and the embedded UI. See the
+[service reference](../planner/docs/reference.md) and
+[production verification](../planner/docs/verification.md). The design fixtures
+remain independent browser-tab samples. Production passed build/vet/full/race
+checks, real PostgreSQL/browser flows, both image builds and platform validation;
+see the verification record for coverage. Publication and deployment remain pending.
+
 ## Chess custom game proposal
 
 The [light preview](../chess/docs/mockups/custom-game.html) and

@@ -8,7 +8,10 @@ need separate rotation. See the broker's [protocol and CLI](../database-broker/d
 
 ## Local Compose
 
-With Go 1.27, run `make local-auth` before `docker compose up --build`.
+With Go 1.27, use `make local-up` for complete local setup/startup. It prepares
+credentials from the current policy on every launch. For manual container
+management, run `make local-auth` before `docker compose up --build`, including
+after adding a new app.
 The broker CLI validates dev/broker-clients.yml, creates an independent random
 32-byte master and writes derived app tokens into ignored .local/broker-auth.
 Token files are read-only app mounts, readable by the configured development
