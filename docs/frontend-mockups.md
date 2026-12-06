@@ -1,5 +1,27 @@
 # Frontend design mockups
 
+## Notes notebook cards proposal
+
+The notebook redesign in [light](../notes/docs/mockups/notebook-cards.html) and
+[dark](../notes/docs/mockups/dark/notebook-cards.html) replaces note rows with
+portrait paper cards, fades overflowing previews and removes the redundant
+**Find a thread** and **Make room for an idea** boxes. Pin buttons keep pinned
+notes first, with recent-update order within each group. Search, whole-card
+opening, independent tags and gold hover/focus outlines work in the fixtures.
+
+See the [screen guide](../notes/docs/mockups/README.md#notebook-paper-cards-proposal),
+[desktop](../notes/docs/mockups/notebook-cards-desktop.png) and
+[dark mobile](../notes/docs/mockups/dark/notebook-cards-mobile.png).
+Brave/Chromium passed both themes at 320/390/768/1440 pixels, covering paper
+ratios, fades, pin ordering/focus, search, theme links and card/tag targets.
+Four screenshots were saved; representative views were visually inspected.
+Requests were local GETs with no browser/CSP errors or failed responses.
+These are static samples; pins reset on reload. The production UI now implements the reviewed cards with durable personal pins,
+including read-only notebooks; see the
+[verification record](../notes/docs/verification.md#notebook-cards-and-pins-2026-12-06).
+The static proposal's pins still reset on reload. Its original checks did not
+include live SSO/S3 acceptance.
+
 ## Planner board proposal
 
 Planner’s [light board](../planner/docs/mockups/index.html) and
