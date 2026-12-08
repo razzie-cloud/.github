@@ -1,5 +1,38 @@
 # Frontend design mockups
 
+## Notes Diagrams proposal
+
+The [light library](../notes/docs/mockups/diagrams.html) and
+[dark library](../notes/docs/mockups/dark/diagrams.html) add **Diagrams** below
+Notebooks in the Notes sidebar. Landscape preview cards span two note-width
+tracks, with notebook/type filters, search, pins and whole-card opening.
+The [light editor](../notes/docs/mockups/diagram-editor.html) and
+[dark editor](../notes/docs/mockups/dark/diagram-editor.html) demonstrate assisted
+Mermaid source editing, a fixed example preview, zoom and source/SVG exports.
+Diagrams use explicit Save like Notes, without attachments or checkpoint history.
+
+See the [screen guide](../notes/docs/mockups/README.md#diagrams-proposal),
+[library screenshot](../notes/docs/mockups/diagrams-desktop.png) and
+[dark editor screenshot](../notes/docs/mockups/dark/diagram-editor-desktop.png).
+Brave/Chromium passed both screens/themes at 320/390/768/1440 pixels, including
+filters/cards/focus, all sample types, new starters, assisted insertion,
+save success/failure/conflict draft retention, read-only controls, zoom,
+export dialog and theme navigation. Eight screenshots were saved and
+representative views inspected. Requests were local GETs with no submitted
+values, failed responses or browser/CSP errors. Saves are simulated; previews
+are authored SVGs rather than a live Mermaid renderer. Those checks exercised
+mockup pages only.
+
+Notes now implements this design with live local Mermaid rendering, source
+assistance, ordinary conditional notebook saves, persistent pins and source/SVG
+exports. The static examples above remain mockups. See the
+[production reference](../notes/docs/architecture.md#diagrams) and
+[verification record](../notes/docs/verification.md#diagrams-2026-12-08). The
+follow-up adds separate **Diagram books** with notebook setup and a shared default,
+a dedicated S3 directory and aligned editor panes; see the
+[book verification](../notes/docs/verification.md#diagram-books-and-shared-defaults-2026-12-08).
+The earlier static mockups retain their original combined-library proposal.
+
 ## Notes notebook cards proposal
 
 The notebook redesign in [light](../notes/docs/mockups/notebook-cards.html) and

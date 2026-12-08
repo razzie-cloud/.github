@@ -131,6 +131,25 @@ http://shared-files.localhost:{$LOCAL_PORT:8080} {
 	}
 }
 
+# Capability routes are public and isolated from the authenticated Notes UI.
+http://shared-notes.localhost:{$LOCAL_PORT:8080} {
+	@assets {
+		method GET HEAD
+		path /static/*
+	}
+	route {
+		route @assets {
+			import public_asset_proxy notes:8080
+		}
+		request_header -X-Auth-Request-User
+		request_header -X-Auth-Request-Name
+		request_header -X-Auth-Request-Token
+		@shared path /s/*
+		reverse_proxy @shared notes:8080
+		respond 404
+	}
+}
+
 http://notes.localhost:{$LOCAL_PORT:8080} {
 	@assets {
 		method GET HEAD

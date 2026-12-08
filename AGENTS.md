@@ -2,30 +2,35 @@
 
 ## AI working guidelines
 
-1. **Push only on explicit request.** Never push commits unless the user
+1. **Check UI alignment first.** Misaligned buttons, fields, labels and icons
+   are a recurring problem. For every UI change, check shared edges, centerlines,
+   control heights and default margins before calling it done. Verify adjacent
+   controls in both themes and at mobile, tablet and desktop widths; inspect
+   rendered screenshots as well as browser geometry checks.
+2. **Push only on explicit request.** Never push commits unless the user
    explicitly asks. A request to implement, fix, test, or commit changes does
    not authorize pushing them.
-2. **Explain unavoidable impact early.** If the requested work requires a
+3. **Explain unavoidable impact early.** If the requested work requires a
    compatibility break, coordinated version upgrades across services, a large
    refactor, or other substantial risk or impact, explain the requirement and
    its consequences before implementing it.
-3. **Keep to the requested scope.** Implement only what the user asks for and
+4. **Keep to the requested scope.** Implement only what the user asks for and
    the changes necessary to make it work. If an additional refactor or feature
    would make the task easier, explain the proposal instead of silently adding
    it to the task.
-4. **Be consistent across repositories.** Inspect related implementations in
+5. **Be consistent across repositories.** Inspect related implementations in
    the parent and submodules before choosing an approach. Reuse established
    patterns for the same problem; introduce differences only when a concrete
    service requirement justifies them, and explain why.
-5. **Offer to record recurring feedback.** When the user points out a recurring
+6. **Offer to record recurring feedback.** When the user points out a recurring
    issue, offer to capture the lesson in the relevant instructions or notes so
    future work can avoid repeating it.
-6. **Research existing solutions before building custom ones.** Consider
+7. **Research existing solutions before building custom ones.** Consider
    industry standards, existing project code, and standard library or platform
    features first. Search for established open-source libraries before
    implementing custom functionality; assess fit and maintenance cost before
    adding a dependency.
-7. **Prefer simple, clear solutions.** Choose the smallest complete solution
+8. **Prefer simple, clear solutions.** Choose the smallest complete solution
    that is easy to understand and maintain. Avoid unnecessary abstractions,
    configuration, dependencies, and speculative flexibility.
 
@@ -38,7 +43,7 @@
    when they serve a clear purpose for the user; do not fill space with them.
    This applies across apps and the landing page.
 
-8. **Keep the first-run launch path complete.** When adding an app or a local
+9. **Keep the first-run launch path complete.** When adding an app or a local
    prerequisite, make `make local-up` prepare it before containers start. Do not
    leave users to discover missing token mounts or manual setup steps through
    Docker errors. Preserve existing settings, credentials and volumes, and test
@@ -268,6 +273,20 @@ source remain authoritative for service-specific details.
   deletion rechecks the parent, current attachment validator and read-only policy
   under object/settings locks. No automatic cleanup runs; removing a note retains
   its attachments. Sidebar browsing remains available on mobile.
+- Diagram books below Notebooks reuse the same connection/bucket/prefix setup,
+  encryption, read-only policy and one shared default preference. Each has a
+  landscape-card library with search, type filters and personal pins. Diagrams
+  use a separate `diagrams/` S3 namespace with conditional explicit saves and no
+  attachments/history. Local Mermaid renders in an opaque sandbox; source and
+  current valid SVG exports stay in the browser. Flowchart, sequence, class,
+  state, ER and C4 context/container/component/dynamic/deployment are supported.
+  Type metadata is rebuildable.
+- Public read-only links for notes, diagrams and whole books use a separate
+  `SHARE_ORIGIN` at `shared-notes`, with optional passwords/expiration and owner
+  Shares management. Durable capabilities bind owner/book IDs and optional paths;
+  index rebuilds retain them, mapping deletion cascades them. Every public request
+  checks PostgreSQL without an authorization cache. Keep note attachments and
+  Markdown links scoped and diagrams in their existing opaque renderer sandbox.
 - Run build/vet/tests/race inside notes/. PostgreSQL integration uses disposable
   loopback TEST_DATABASE_URL and random schemas; S3 fixtures start automatically.
   Tests include independent rclone filesystem compatibility and encrypted rebuild.

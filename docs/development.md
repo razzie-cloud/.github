@@ -318,10 +318,17 @@ sharing Files records. Back up these durable settings and crypt recovery passwor
 its content index and River scan progress can be rebuilt from S3.
 
 Saves use underlying S3 ETags, including encrypted notes, and retain conflicting
-drafts. Every Notes path uses /forward_auth. Notes authorizes rebuild/status and
+drafts. Every Notes management path uses /forward_auth. Notes authorizes rebuild/status and
 shared-connection management internally from the verified signed admin role,
 following Files; notebook lookups remain owner-scoped. See
 [Notes configuration and recovery](../notes/README.md).
+
+Notes shares use `http://shared-notes.localhost:8080/s/<token>` (or `LOCAL_PORT`).
+The public host strips identity, allows only `/s/*` and `/static/*`, and remains
+outside the gateway allowlist. Notes checks the database on every public request;
+no NATS grant or extra credentials are needed. Share individual notes/diagrams or
+whole books from Notes, with optional passwords/expiration. Share records are
+part of durable PostgreSQL backups.
 
 ### Local stack internals and cleanup
 

@@ -83,6 +83,7 @@ then sign in. The token is logged only once when generated.
 | <http://whoami.localhost:8080> | Whoami: see the identity passed to a protected app |
 | <http://files.localhost:8080> | Files: connect your S3 storage and add a directory |
 | <http://notes.localhost:8080> | Notes: create notebooks on your S3 connections |
+| <http://shared-notes.localhost:8080> | Public links created in Notes for notes, diagrams and whole books; the root returns 404 |
 | <http://chess.localhost:8080> | Chess: create private matches, manage history and solve puzzles |
 | <http://shared-chess.localhost:8080> | Guest playing/viewing links only; the root returns 404 |
 | <http://planner.localhost:8080> | Planner: create boards and move Markdown cards by hand |
