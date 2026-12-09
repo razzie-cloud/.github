@@ -25,3 +25,6 @@
 [submodule "planner"]
 	path = planner
 	url = https://github.com/razzie-cloud/planner.git
+[submodule "devtools"]
+	path = devtools
+	url = https://github.com/razzie-cloud/devtools.git

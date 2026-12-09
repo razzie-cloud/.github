@@ -32,7 +32,7 @@ func fixture(t *testing.T) (string, func() string) {
 printf 'git %s\n' "$*" >> "$UP_LOG"
 if [ "$1 $2" = 'submodule status' ]; then
   printf ' abc notes (heads/master)\n'
-  if [ "$FAKE_MISSING" = yes ]; then printf '%s\n' '-def planner'; fi
+  if [ "$FAKE_MISSING" = yes ]; then printf '%s\n' '-def planner' '-abc devtools'; fi
 fi
 `,
 		"go": `#!/bin/sh
@@ -92,7 +92,7 @@ func TestLocalUpFreshAndExistingCheckout(t *testing.T) {
 		}
 	}
 	commands := log()
-	if !strings.Contains(commands, "git submodule update --init --recursive -- planner\n") || strings.Contains(commands, "-- notes") {
+	if !strings.Contains(commands, "git submodule update --init --recursive -- planner devtools\n") || strings.Contains(commands, "-- notes") {
 		t.Fatal("must initialize missing components without changing initialized checkouts")
 	}
 	if strings.Index(commands, "go -C") > strings.Index(commands, " up --build --detach --wait --wait-timeout 300") || !strings.Contains(commands, " up --build --detach --wait --wait-timeout 300") {

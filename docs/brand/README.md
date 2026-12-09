@@ -20,6 +20,8 @@ Exact copies of `razzie-cloud-logo-small.png` are kept at these paths in the par
 - `files/internal/web/static/razzie-cloud-logo.png`
 - `notes/docs/mockups/assets/razzie-cloud-logo.png` (static mockups)
 - `planner/docs/mockups/assets/razzie-cloud-logo.png` (static mockups)
+- `devtools/docs/mockups/assets/razzie-cloud-logo.png` (static mockups)
+- `devtools/internal/web/static/razzie-cloud-logo.png`
 - `planner/internal/web/static/razzie-cloud-logo.png`
 - `notes/internal/web/static/razzie-cloud-logo.png`
 - `chess/internal/web/static/razzie-cloud-logo.png`

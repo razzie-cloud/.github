@@ -1,5 +1,22 @@
 # Frontend design mockups
 
+## Dev Tools proposal
+
+The [light tool directory](../devtools/docs/mockups/index.html) and
+[dark directory](../devtools/docs/mockups/dark/index.html) cover the nine
+first-release tools: JSON, tokens, time, encoding, URLs, UUIDs, text diff,
+hashes/random data and DNS. Search, category filters, independent favorites,
+whole-card navigation, Clear and fixed example actions are interactive.
+Inputs are discarded on leaving a tool; DNS makes no external request.
+
+The [screen guide](../devtools/docs/mockups/README.md) lists all screens and
+fixture limitations. These remain static design previews. Dev Tools now implements the reviewed
+screens as a protected app; see its [guide](../devtools/README.md) and
+[verification](../devtools/docs/verification.md). Chromium checked all ten screens in both
+themes at 320/390/768/1440 pixels, including alignment, navigation, fixtures and
+input clearing. Sixteen screenshots were saved; representative views were
+visually inspected. See the screen guide for coverage and limits.
+
 ## Notes Diagrams proposal
 
 The [light library](../notes/docs/mockups/diagrams.html) and

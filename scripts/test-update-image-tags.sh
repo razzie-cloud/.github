@@ -4,7 +4,7 @@ set -euo pipefail
 source_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 fixture_root="$(mktemp -d)"
 trap 'rm -rf -- "$fixture_root"' EXIT
-mkdir -p "$fixture_root"/{scripts,infra,bin,database-broker,access-gateway,files,notes,landing,chess,sudoku,planner}
+mkdir -p "$fixture_root"/{scripts,infra,bin,database-broker,access-gateway,files,notes,landing,chess,sudoku,planner,devtools}
 cp "$source_root/scripts/update-image-tags.sh" "$fixture_root/scripts/"
 cat > "$fixture_root/infra/.env.example" <<'ENV'
 DOMAIN=example.test
@@ -68,6 +68,7 @@ export FILES_IMAGE_TAG=duplicate
 CHESS_IMAGE_TAG=old
 SUDOKU_IMAGE_TAG=old
 PLANNER_IMAGE_TAG=old
+DEVTOOLS_IMAGE_TAG=old
 CADDY_IMAGE=old
 export CADDY_IMAGE=duplicate
 ENV
@@ -79,6 +80,7 @@ rg -qx 'FILES_IMAGE_TAG=v1.10.0' "$selection"
 rg -qx 'CHESS_IMAGE_TAG=2.0.0' "$selection"
 rg -qx 'SUDOKU_IMAGE_TAG=v1.10.0' "$selection"
 rg -qx 'PLANNER_IMAGE_TAG=v1.10.0' "$selection"
+rg -qx 'DEVTOOLS_IMAGE_TAG=v1.10.0' "$selection"
 [[ "$(rg -c '^CADDY_IMAGE=' "$selection")" == 1 ]]
 rg -qx 'CADDY_IMAGE=ghcr.io/razzie-cloud/caddy:v2.10.0-r10' "$selection"
 rg -qx 'DOZZLE_IMAGE_TAG=operator-choice' "$selection"

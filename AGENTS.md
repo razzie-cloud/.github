@@ -66,7 +66,7 @@ source remain authoritative for service-specific details.
 ## Repository boundaries and Git workflow
 
 - This is the Razzie Cloud parent repository. `access-gateway/`, `database-broker/`, `files/`,
-  `notes/`, `chess/`, `sudoku/`, `planner/`, `landing/`, and `infra/` are Git submodules with separate histories and GitHub remotes
+  `notes/`, `chess/`, `sudoku/`, `planner/`, `devtools/`, `landing/`, and `infra/` are Git submodules with separate histories and GitHub remotes
   under `razzie-cloud`. Use standard `git submodule` commands.
 - Keep root documentation and coordination files in the parent. Change service
   code and deployment files in their owning submodule. Do not copy child source
@@ -87,6 +87,22 @@ source remain authoritative for service-specific details.
 - A more specific `AGENTS.md` inside a component applies to that component.
 
 ## Architecture and source map
+
+### devtools
+
+- Independent `github.com/razzie-cloud/devtools` Go module. Read its
+  [guide](devtools/AGENTS.md), [design](devtools/docs/design.md) and
+  [verification record](devtools/docs/verification.md).
+- Embedded PicoCSS/HTMX provides nine private developer tools. Nondns operations
+  execute in the browser. Inputs/results are discarded on tool navigation;
+  only theme/favorites persist, scoped by verified Gateway UUID. JSON is lossless,
+  token inspection remains unverified, and bounded workers run JSON/diff work.
+- Mandatory signed Gateway identity; no database, broker token or app secrets.
+  DNS alone uses a same-origin authenticated API with an operator-configured
+  JSON DoH endpoint, strict limits and no sensitive logs. Probes are private.
+- Compose uses `devtools.localhost` with Air; Swarm uses two stateless replicas
+  and `DEVTOOLS_IMAGE_TAG`. Publish component commits/images before parent pins
+  or deployment. Run build/vet/full/race/browser/image checks in devtools/.
 
 ### planner
 

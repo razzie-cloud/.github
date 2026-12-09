@@ -97,13 +97,13 @@ bash scripts/test-local-auth.sh
 The startup fixtures cover a fresh checkout, preserved settings, missing submodules,
 new token preparation, local/remote Docker endpoints and early failure/retry.
 
-Compose builds all eight first-party services with their `Dockerfile.dev` and
+Compose builds all nine first-party services with their `Dockerfile.dev` and
 tags them as `razcloud-<service>:dev`. Air automatically rebuilds and restarts
 each service when its source or embedded assets change. The separate chess bot
 worker builds from `chess/Dockerfile.bot`; rebuild it after worker source changes.
 
 The public homepage is at <http://localhost:8080>. Compose builds the independent
-`landing/` submodule. Its optional `LANDING_APPS_FILE` JSON mount defaults to the example containing Files, Notes, Chess, Sudoku and Planner. Domain, scheme and `LOCAL_PORT` are rendered at container
+`landing/` submodule. Its optional `LANDING_APPS_FILE` JSON mount defaults to the example containing Files, Notes, Chess, Sudoku, Planner and Dev Tools. Domain, scheme and `LOCAL_PORT` are rendered at container
 startup. Recreate containers after port or external config changes; Air handles
 source and asset changes automatically. One landing service uses `PAGE_MODE=both`
 to serve the public apex and <http://home.localhost:8080> by Host on the same port.
@@ -111,7 +111,7 @@ Home requires signed identity; Compose waits for gateway readiness before starti
 landing. Both pages share startup and restart availability. After upgrading from
 two containers, explicitly remove the obsolete Home container after rollout.
 Home uses forward auth for HTML and callbacks. Gateway `HOME_ORIGIN` sends direct sign-ins
-there; app SSO retains its requested destination. Files, Notes, Chess, Sudoku and Planner receive Home as
+there; app SSO retains its requested destination. Files, Notes, Chess, Sudoku, Planner and Dev Tools receive Home as
 `LANDING_ORIGIN`. Gateway receives the public landing origin and uses HOME_ORIGIN
 for its signed-in logo; sign-out switches it back to the public landing page.
 The service name opens the app. Home links to gateway device/session management.
@@ -185,7 +185,7 @@ loopback regression test. For the production mount, promotion and rollback, see
 ### Automatic recompilation
 
 The main Compose file uses development images for Gateway, Broker, Files,
-Notes, Chess, Sudoku, Planner and Landing. After the initial `.env` and `make local-auth` setup:
+Notes, Chess, Sudoku, Planner, Dev Tools and Landing. After the initial `.env` and `make local-auth` setup:
 
 ```sh
 docker compose up --build -d
@@ -199,7 +199,7 @@ service survives container recreation. Polling supports Docker Desktop and WSL
 mounts. The first compilation can take longer; development health checks allow
 three minutes before counting failures.
 
-Files, Notes, Chess, Sudoku, Planner and Landing development images run as `DEV_UID:DEV_GID`
+Files, Notes, Chess, Sudoku, Planner, Dev Tools and Landing development images run as `DEV_UID:DEV_GID`
 (both default to 1000) so they can read source files restricted to your host
 user. Set these in `.env` to `id -u` / `id -g` before the first build if needed;
 standalone builds accept the same values as Docker build arguments. Broker and
@@ -332,7 +332,7 @@ part of durable PostgreSQL backups.
 
 ### Local stack internals and cleanup
 
-The root [docker-compose.yml](../docker-compose.yml) builds all eight first-party
+The root [docker-compose.yml](../docker-compose.yml) builds all nine first-party
 services from their independent checkouts using `Dockerfile.dev`, with read-only source
 mounts and named Go build caches for automatic recompilation.
 The homepage joins only the web network, is public, and has no database dependency.
@@ -394,7 +394,7 @@ its loopback `HEALTH_PORT` (default `8081`). Probes return exit code 0 only for
 HTTP 200 and time out after two seconds. Existing runtime user IDs are preserved
 so mounted broker secrets keep their access permissions.
 
-All eight platform Go modules, including the landing service, declare Go 1.27. Run Go
+All nine platform Go modules, including the landing service, declare Go 1.27. Run Go
 commands from the individual service directory; this parent has no Go module or workspace.
 
 ```sh
@@ -445,8 +445,8 @@ make deploy
 
 `latest-tags` uses Bash, Git, awk, GNU coreutils (`sort -V`), curl, and jq. It selects the highest
 numeric stable release tag (`MAJOR.MINOR.PATCH`, with an optional `v` prefix)
-for the eight platform services (gateway, broker, Files, Notes, Chess, Sudoku, Planner
-and landing),
+for the nine platform services (gateway, broker, Files, Notes, Chess, Sudoku,
+Planner, Dev Tools and landing),
 fetches it into each service repository, and
 writes those image tags to ignored `infra/.env`. It also selects the newest
 infra tag of the form `caddy-vMAJOR.MINOR.PATCH[-rN]` with a published GHCR
@@ -491,3 +491,19 @@ backend. Existing data remains in PostgreSQL; back it up with the other app data
 See the [service reference](../planner/docs/reference.md) and
 [verification record](../planner/docs/verification.md). Its component/infra commits
 and image must be published before a remotely usable parent pin or Swarm rollout.
+
+## Dev Tools
+
+`make local-up` prepares and builds Dev Tools at `http://devtools.localhost:8080`
+with Air, a read-only source mount and a named Go build cache. No database,
+broker policy/token, extra secret or storage volume is needed. Signed Gateway
+identity protects tool pages and the DNS API; GET/HEAD static assets are public.
+The gateway allowlist includes the exact local origin and Caddy strips incoming
+identity before forward auth.
+
+All transformations except DNS run in the browser. Tool navigation discards
+inputs/results. DNS sends only name/type to the app and then to the configured
+JSON DoH resolver. `DEVTOOLS_DNS_DOH_URL` defaults to Cloudflare and must be an
+operator-controlled HTTPS JSON endpoint. See the [app guide](../devtools/README.md)
+and [verification](../devtools/docs/verification.md). Publish the component
+repository/image before publishing a parent pin or selecting a Swarm release.
