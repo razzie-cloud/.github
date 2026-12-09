@@ -514,7 +514,7 @@ source remain authoritative for service-specific details.
   their common `razcloud_app` cookie. Every Dozzle path uses `/forward_auth/admin`; Caddy
   strips incoming identity and `Remote-*` headers. Dozzle maps the gateway's UUID
   and username headers via `DOZZLE_AUTH_HEADER_USER`/`DOZZLE_AUTH_HEADER_NAME`.
-  Root `Caddyfile` protects every whoami/files management path, including the SSO
+  Container-level Caddy labels in `docker-compose.yml` protect every whoami/files management path, including the SSO
   callback. The dedicated first-party asset routes can proxy directly without the
   gateway. See [static asset caching](docs/development.md#static-asset-caching). Public share links use `http://shared-files.localhost:8080/s/<token>`
   on the same shared port. Validate with

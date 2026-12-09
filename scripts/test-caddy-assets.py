@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the actual Compose routes with a custom Caddy binary and counted loopback upstreams."""
+"""Exercise Docker Proxy's generated routes with a custom Caddy binary and loopback upstreams."""
 import collections
 import contextlib
 import gzip
@@ -7,6 +7,7 @@ import http.client
 import http.server
 import os
 import pathlib
+import re
 import socket
 import subprocess
 import sys
@@ -15,10 +16,9 @@ import threading
 import time
 import urllib.parse
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUBLIC_HOSTS = (
     "localhost", "auth.localhost", "home.localhost", "files.localhost",
-    "shared-files.localhost", "notes.localhost", "chess.localhost",
+    "shared-files.localhost", "notes.localhost", "shared-notes.localhost", "chess.localhost",
     "shared-chess.localhost", "sudoku.localhost", "planner.localhost", "devtools.localhost",
 )
 COUNTS = collections.Counter()
@@ -33,10 +33,16 @@ class Upstream(http.server.BaseHTTPRequestHandler):
         path = urllib.parse.urlsplit(self.path).path
         if path in ("/forward_auth", "/forward_auth/admin"):
             COUNTS["gateway", path] += 1
-            status = 200 if self.headers.get("Cookie") == "admin=1" else 403
+            assert not any(self.headers.get(f"X-Auth-Request-{key}") for key in ("User", "Name", "Token"))
+            if path.endswith("/admin"):
+                assert not self.headers.get("Remote-User")
+            cookies = ("admin=1",) if path.endswith("/admin") else ("admin=1", "user=1")
+            status = 200 if self.headers.get("Cookie") in cookies else 403
             self.send_response(status)
             if status == 200:
                 self.send_header("X-Auth-Request-User", "fixture-user")
+                self.send_header("X-Auth-Request-Name", "fixture-name")
+                self.send_header("X-Auth-Request-Token", "fixture-token")
             self.end_headers()
             return
 
@@ -47,6 +53,17 @@ class Upstream(http.server.BaseHTTPRequestHandler):
         if path == "/_auth/callback" or path == "/":
             headers = {"Content-Type": "text/html", "Cache-Control": "no-store"}
             body = b"<html>app</html>"
+            if host == "whoami.localhost":
+                assert not self.headers.get("Cookie") and not self.headers.get("X-Auth-Request-Token")
+                assert self.headers.get("X-Auth-Request-User") == "fixture-user"
+            elif host not in ("localhost", "auth.localhost") and not host.startswith("shared-"):
+                assert self.headers.get("X-Auth-Request-User") == "fixture-user"
+                assert self.headers.get("X-Auth-Request-Name") == "fixture-name"
+                assert self.headers.get("X-Auth-Request-Token") == "fixture-token"
+        elif path in ("/s/fixture", "/g", "/guest-sessions", "/play/fixture", "/watch/fixture"):
+            assert not any(self.headers.get(f"X-Auth-Request-{key}") for key in ("User", "Name", "Token"))
+            assert self.headers.get("Cookie") == "share=1"
+            body = b"capability"
         elif path in ("/static/missing.css", "/assets/missing-12345678.js"):
             status = 404
         elif path == "/assets/fallback-12345678.js":
@@ -85,6 +102,7 @@ class Upstream(http.server.BaseHTTPRequestHandler):
             self.wfile.write(body)
 
     do_HEAD = do_GET
+    do_POST = do_GET
 
 
 def request(port, host, path, method="GET", **headers):
@@ -137,23 +155,19 @@ def free_port():
         return listener.getsockname()[1]
 
 
-def main(binary):
+def main(binary, generated_config):
     upstream = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Upstream)
     threading.Thread(target=upstream.serve_forever, daemon=True).start()
     destination = f"127.0.0.1:{upstream.server_port}"
     port, admin = free_port(), free_port()
     with tempfile.TemporaryDirectory(prefix="razcloud-caddy-test-") as temp:
         directory = pathlib.Path(temp)
-        snippets = directory / "static-assets.caddy"
-        snippets.write_text((ROOT / "infra/caddy/static-assets.caddy").read_text()
-                            .replace("/cache/badger", str(directory / "cache")))
         config = directory / "Caddyfile"
-        source = (ROOT / "Caddyfile").read_text().replace(
-            "admin off", f"admin 127.0.0.1:{admin}\n\tdefault_bind 127.0.0.1")
-        source = source.replace("/etc/caddy/static-assets.caddy", str(snippets))
-        for name in ("access-gateway", "landing", "files", "notes", "chess", "sudoku", "planner", "devtools", "dozzle"):
-            source = source.replace(f"{name}:8080", destination)
-        config.write_text(source)
+        source = pathlib.Path(generated_config).read_text().replace("/cache/badger", str(directory / "cache"))
+        source = re.sub(r"(?m)^(http://[^\s:]+):\d+", rf"\g<1>:{port}", source)
+        source = re.sub(r"(?:access-gateway|(?:\d{1,3}\.){3}\d{1,3}|\[[0-9a-fA-F:]+\]):(?:8080|80)\b",
+                        destination, source)
+        config.write_text(f"{{\n\tadmin 127.0.0.1:{admin}\n\tdefault_bind 127.0.0.1\n}}\n" + source)
 
         with caddy(binary, directory, config, port, "asset_cache_disk") as env:
             for host in PUBLIC_HOSTS:
@@ -187,8 +201,22 @@ def main(binary):
             assert request(port, host, "/_auth/callback")[0] == 403
             assert COUNTS["gateway", "/forward_auth"] == 1
             assert COUNTS[host, "/_auth/callback"] == 0
-            assert request(port, "shared-files.localhost", "/api/private")[0] == 404
-            assert request(port, "shared-chess.localhost", "/matches")[0] == 404
+            for shared in ("shared-files.localhost", "shared-notes.localhost", "shared-chess.localhost"):
+                assert request(port, shared, "/api/private")[0] == 404
+                assert request(port, shared, "/_auth/callback")[0] == 404
+
+            forged = {"X-Auth-Request-User": "fake", "X-Auth-Request-Name": "fake",
+                      "X-Auth-Request-Token": "fake", "Remote-User": "fake"}
+            for app in ("files", "notes"):
+                assert request(port, f"shared-{app}.localhost", "/s/fixture", Cookie="share=1", **forged)[0] == 200
+            for path, method in (("/g", "POST"), ("/guest-sessions", "POST"),
+                                 ("/play/fixture", "GET"), ("/watch/fixture", "GET")):
+                assert request(port, "shared-chess.localhost", path, method, Cookie="share=1", **forged)[0] == 200
+            for app in ("home", "whoami", "files", "notes", "chess", "sudoku", "planner", "devtools"):
+                for path in ("/", "/_auth/callback"):
+                    assert request(port, f"{app}.localhost", path, **forged)[0] == 403
+                    assert request(port, f"{app}.localhost", path, Cookie="user=1", **forged)[0] == 200
+                assert request(port, f"{app}.localhost", "/static/test.css", "POST", **forged)[0] == 403
 
             logs, chunk = "logs.localhost", "/assets/main-12345678.js"
             for _ in range(2):
@@ -197,6 +225,9 @@ def main(binary):
             assert request(port, logs, chunk)[0] == 403
             assert COUNTS["gateway", "/forward_auth/admin"] == 3
             assert COUNTS[logs, chunk] == 1
+            assert request(port, logs, chunk, Cookie="user=1", **forged)[0] == 403
+            assert request(port, logs, "/_auth/callback", Cookie="user=1", **forged)[0] == 403
+            assert request(port, logs, "/_auth/callback", Cookie="admin=1", **forged)[0] == 200
             for filename, status in (("fallback", 200), ("cookie", 200), ("missing", 404)):
                 path = f"/assets/{filename}-12345678.js"
                 for _ in range(2):
@@ -229,4 +260,6 @@ def main(binary):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if len(sys.argv) != 3:
+        sys.exit("usage: test-caddy-assets.py /path/to/caddy /path/to/generated.caddy")
+    main(sys.argv[1], sys.argv[2])

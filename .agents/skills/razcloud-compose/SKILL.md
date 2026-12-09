@@ -1,12 +1,13 @@
 ---
 name: razcloud-compose
-description: Maintain or troubleshoot Razzie Cloud's parent local Docker Compose stack, Caddyfile, example environment, storage-demo profile and app integration. Use for local development orchestration; production Swarm and deployment helpers belong to razcloud-swarm.
+description: Maintain or troubleshoot Razzie Cloud's parent local Docker Compose stack, Caddy Docker Proxy labels, example environment, storage-demo profile and app integration. Use for local development orchestration; production Swarm and deployment helpers belong to razcloud-swarm.
 ---
 
 # Maintain the local Compose stack
 
 Read parent `AGENTS.md`, `docs/development.md`, root `docker-compose.yml`,
-`Caddyfile` and `.env.example`. Inspect status/diffs and relevant component guides.
+the Caddy labels, `infra/caddy/static-assets.caddy` and `.env.example`. Inspect
+status/diffs and relevant component guides.
 Parent orchestration stays in parent; Dockerfiles and standalone service Compose
 files stay in their submodules.
 
@@ -34,6 +35,12 @@ dependencies, volumes, hostname, Caddy policy and gateway allowlist together:
   no operator S3 credentials.
 
 ## Preserve proxy policy
+
+Run the shared custom image with `caddy docker-proxy`, the local Docker socket
+and an explicit project web ingress network. Put routes in container-level
+`labels`, outside `deploy`. Compose recreates changed labeled containers and
+Docker events reload routes; do not force-recreate Caddy after every startup.
+Keep its admin API on container loopback for internal reloads.
 
 Use Caddy `route` ordering: strip incoming identity, forward auth, copy verified
 headers (UUID, name and X-Auth-Request-Token), then proxy. Configure

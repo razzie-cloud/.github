@@ -10,7 +10,7 @@ Synchronize the actual app's names and HTTP paths across affected files.
 | PostgreSQL | App migrations and both stack environments | Independent broker instance, e.g. `/v1/instances/postgres/<app>/uri`; follow the broker's instance-name validator. |
 | Optional Valkey | App config and stack environment | Separate broker-managed `valkey` instance. Database 0 is metadata; app database capacity is finite. |
 | Local service | Root `docker-compose.yml` | Build submodule, private backend port, networks as needed, broker-health dependency for discovery. |
-| Local routing | Root `Caddyfile` and gateway origin allowlist | Exact `http://<app>.localhost:${LOCAL_PORT}` origin and distinct hostname for app cookies. |
+| Local routing | Container-level Caddy labels in root `docker-compose.yml` and gateway origin allowlist | Exact `http://<app>.localhost:${LOCAL_PORT}` origin and distinct hostname for app cookies. |
 | Swarm service | `infra/docker-stack.yml` | Published image, required tag variable, appropriate overlays, deployment labels/readiness; no `depends_on` assumption. |
 | Swarm settings | `infra/.env.example`, `infra/Makefile` | Add/export `<APP>_IMAGE_TAG` and settings; actual selections live in ignored `.env`. |
 | Release selection | Root `scripts/update-image-tags.sh` | Add first-party service/key in matching positions; retain all-or-nothing resolution and operator settings. |

@@ -97,6 +97,15 @@ bash scripts/test-local-auth.sh
 The startup fixtures cover a fresh checkout, preserved settings, missing submodules,
 new token preparation, local/remote Docker endpoints and early failure/retry.
 
+Caddy Docker Proxy discovers routes from container-level `labels` in
+`docker-compose.yml`, using the same ordered routing pattern as Swarm. Rerun
+`make local-up` after adding an app or changing its labels; Compose recreates
+affected containers and the proxy reloads automatically from Docker events.
+No separate Caddyfile or forced proxy recreation is needed. Caddy mounts the
+local Docker socket read-only for discovery; as with Dozzle, this grants Docker
+API access and requires a trusted local daemon. Its admin API stays private on
+container loopback, and only the shared HTTP port is published on host loopback.
+
 Compose builds all nine first-party services with their `Dockerfile.dev` and
 tags them as `razcloud-<service>:dev`. Air automatically rebuilds and restarts
 each service when its source or embedded assets change. The separate chess bot
@@ -163,8 +172,10 @@ setup against a trusted local daemon.
 
 ### Static asset caching
 
-Compose builds a custom Caddy image from `infra/caddy`. Bundled GET/HEAD
-assets for Landing, Home, Gateway, Files, Notes, Chess, Sudoku and Planner go directly
+Compose builds a custom Caddy image from `infra/caddy` and runs `caddy docker-proxy`.
+The image's `static-assets.caddy` supplies shared cache snippets; host routes
+come from container labels on the project's web network. Bundled GET/HEAD
+assets for Landing, Home, Gateway, Files, Notes, Chess, Sudoku, Planner and Dev Tools go directly
 to the embedded file handlers. Caddy strips identity and credentials on these
 branches. Share content, HTML and application requests use their normal routes.
 Dozzle checks the current admin role before sending build files through the
@@ -178,8 +189,16 @@ lifetime for complete GET responses and a 4 MiB per-response limit. Range and
 query-string requests go directly to the asset origin. Compare two ordinary
 GETs with curl and look for a `Cache-Status` hit on the second.
 
-Use `python3 scripts/test-caddy-assets.py /path/to/custom/caddy` for the counted
-loopback regression test. For the production mount, promotion and rollback, see
+To run the counted loopback regression test against the actual generated routes,
+export the running proxy configuration and use a matching custom Caddy binary:
+
+```sh
+docker compose exec -T caddy cat /config/caddy/Caddyfile.autosave > /tmp/razcloud-routes.caddy
+python3 scripts/test-caddy-assets.py /path/to/custom/caddy /tmp/razcloud-routes.caddy
+```
+
+The test substitutes disposable loopback upstreams and cache storage.
+For the production mount, promotion and rollback, see
 [Swarm asset caching](../infra/docs/operations.md#static-asset-caching).
 
 ### Automatic recompilation
