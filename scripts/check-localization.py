@@ -83,21 +83,35 @@ def check_cards(name, config, languages):
                     raise ValueError(f"{name}: {tag} translation missing for {card[field]!r}")
 
 
+def check_catalogs(name, messages):
+    if "hu" not in messages:
+        raise ValueError(f"{name}: Hungarian catalog missing")
+    for tag, catalog in messages.items():
+        if tag == "en" and not catalog:
+            continue  # English source messages need no dictionary entries.
+        if catalog.keys() != messages["hu"].keys():
+            raise ValueError(f"{name}/{tag}: language catalogs have different source keys")
+        for source, translated in catalog.items():
+            if not source.strip() or not isinstance(translated, str) or not translated.strip():
+                raise ValueError(f"{name}/{tag}: empty translation for {source!r}")
+            if placeholders(source) != placeholders(translated):
+                raise ValueError(f"{name}/{tag}: mismatched placeholders for {source!r}")
+
+
 def check():
     catalogs = {}
     for app in APPS:
         folder = ROOT / app / ("internal/locale" if (ROOT / app / "internal/locale").is_dir() else "internal/web/locale")
         messages = {p.stem: read_json(p) for p in folder.glob("*.json")}
-        if "hu" not in messages:
-            raise ValueError(f"{app}: Hungarian catalog missing")
-        for tag, catalog in messages.items():
-            if catalog.keys() != messages["hu"].keys():
-                raise ValueError(f"{app}/{tag}: language catalogs have different source keys")
-            for source, translated in catalog.items():
-                if not source.strip() or not isinstance(translated, str) or not translated.strip():
-                    raise ValueError(f"{app}/{tag}: empty translation for {source!r}")
-                if placeholders(source) != placeholders(translated):
-                    raise ValueError(f"{app}/{tag}: mismatched placeholders for {source!r}")
+        check_catalogs(app, messages)
+        browser_folder = ROOT / app / "internal/web/static"
+        browser = {tag: read_json(browser_folder / f"{tag}.json")
+                   for tag in {"en", *messages} if (browser_folder / f"{tag}.json").is_file()}
+        if browser:
+            missing = {"en", *messages} - browser.keys()
+            if missing:
+                raise ValueError(f"{app}: browser catalogs missing for {sorted(missing)}")
+            check_catalogs(f"{app}/browser", browser)
         catalogs[app] = messages
     for name in ("landing/apps.example.json", "infra/landing-apps.json"):
         check_cards(name, read_json(ROOT / name), catalogs["landing"].keys())

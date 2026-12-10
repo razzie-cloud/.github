@@ -8,16 +8,22 @@ User names, board/card content, custom types, URLs and API values are not transl
 
 Catalogs belong to each independent service. Landing and Dev Tools use
 `internal/locale/<tag>.json`; other apps use `internal/web/locale/<tag>.json`.
-Files and Dev Tools now use one catalog for server and browser copy. Notes, Chess
-and Sudoku derive their keyed browser messages from the selected catalog.
+Files uses one catalog for server and browser copy. Dev Tools keeps independent
+browser catalogs at `internal/web/static/<tag>.json`, loaded by the selected
+language tag with source-text fallback. Notes, Chess and Sudoku derive their keyed
+browser messages from the selected catalog. Each service owns its implementation
+and catalogs; there is no shared repository dependency.
 
 To add a language, copy `hu.json` to a BCP 47 filename such as `de.json`, retain
 every English source key and translate every value, including placeholders.
 The embedded catalog registry automatically includes it in language negotiation,
 HTML language tags and browser messages. Landing also pre-renders its public page
 for every discovered language. No new enum branch or separately fetched browser
-catalog is needed. Each service can be built and released independently; add the
-language's catalog to each service being released. Extend language-specific date
+catalog is needed for services that embed browser messages in HTML. Dev Tools
+requires a matching browser catalog for each backend language and an empty
+`static/en.json` for source-text fallback; its two catalog sets are validated
+independently. Each service can be built and released independently; add the
+language's catalogs to each service being released. Extend language-specific date
 layouts or third-party language packs where applicable (for example cRonstrue).
 
 Landing's configurable card names/descriptions are translated inside each app

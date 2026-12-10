@@ -46,6 +46,14 @@ class LocalizationChecks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "hu translation missing"):
             localization.check_cards("test.json", config, {"hu"})
 
+    def test_catalogs_can_have_separate_backend_and_browser_keys(self):
+        localization.check_catalogs("backend", {"hu": {"Signed-in account": "Bejelentkezett fiók"}})
+        localization.check_catalogs("browser", {"en": {}, "hu": {"Done.": "Kész."}})
+
+    def test_browser_catalog_placeholders_are_checked(self):
+        with self.assertRaisesRegex(ValueError, "mismatched placeholders"):
+            localization.check_catalogs("browser", {"en": {}, "hu": {"Hello {name}": "Szia"}})
+
     def test_brand_and_symbols_are_allowed(self):
         localization.CopyCheck("test.html").feed('<p>Razzie Cloud · GitHub</p><button>×</button><span>123</span>')
 
