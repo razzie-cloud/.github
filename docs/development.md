@@ -4,6 +4,10 @@ See the [README](../README.md) for the platform overview and first run.
 
 ## Development
 
+Every UI change includes English and Hungarian copy. Run `make test-localization`
+and see [the localization guide](localization.md) for catalog locations, automated
+checks and adding a language.
+
 Run `make status` from the parent root to show each initialized subrepo's branch
 (or detached HEAD), staged/unstaged/untracked files, and unpushed commits relative
 to its upstream. Without an upstream, it lists commits absent from all local

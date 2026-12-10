@@ -1,0 +1,13 @@
+name: Localization
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  catalogs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - run: python3 scripts/test-localization.py
+      - run: python3 scripts/check-localization.py

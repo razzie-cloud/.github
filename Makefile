@@ -53,3 +53,10 @@ local-up:
 
 local-auth:
 	go -C database-broker run ./scripts/prepare-dev-auth.go --policy "$(CURDIR)/dev/broker-clients.yml" --directory "$(CURDIR)/.local/broker-auth" --deployment-id razzie-cloud-development
+
+.PHONY: test-localization
+test-localization:
+	python3 scripts/test-localization.py
+	python3 scripts/check-localization.py
+	@for app in access-gateway files notes chess sudoku planner; do go -C "$$app" test ./internal/web || exit; done
+	@for app in landing devtools; do go -C "$$app" test ./internal/locale || exit; done

@@ -43,7 +43,19 @@
    when they serve a clear purpose for the user; do not fill space with them.
    This applies across apps and the landing page.
 
-9. **Keep the first-run launch path complete.** When adding an app or a local
+9. **Localize every UI change.** Add English source copy and Hungarian translations
+   in the same change, including cards/configured app descriptions, accessible
+   names, placeholders, browser-generated text, validation, errors and dialogs.
+   Use the app's catalog for fixed interface text. Configurable content must own
+   its translations beside its definition in config; never add a list of possible
+   configured values to a bundled catalog. Avoid language-specific conditionals
+   and translated machine identifiers. Preserve user-authored content. New catalog files must
+   automatically join browser-language negotiation and browser messages. Run
+   `make test-localization` plus the affected module's tests, and inspect both
+   languages/themes at mobile, tablet and desktop widths. See
+   [the localization guide](docs/localization.md) before adding another language.
+
+10. **Keep the first-run launch path complete.** When adding an app or a local
    prerequisite, make `make local-up` prepare it before containers start. Do not
    leave users to discover missing token mounts or manual setup steps through
    Docker errors. Preserve existing settings, credentials and volumes, and test
