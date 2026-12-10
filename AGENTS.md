@@ -93,10 +93,11 @@ source remain authoritative for service-specific details.
 - Independent `github.com/razzie-cloud/devtools` Go module. Read its
   [guide](devtools/AGENTS.md), [design](devtools/docs/design.md) and
   [verification record](devtools/docs/verification.md).
-- Embedded PicoCSS/HTMX provides nine private developer tools. Nondns operations
+- Embedded PicoCSS/HTMX provides 25 private developer tools in seven categories.
+  Nondns operations
   execute in the browser. Inputs/results are discarded on tool navigation;
   only theme/favorites persist, scoped by verified Gateway UUID. JSON is lossless,
-  token inspection remains unverified, and bounded workers run JSON/diff work.
+  token inspection remains unverified, and bounded workers handle expensive transformations.
 - Mandatory signed Gateway identity; no database, broker token or app secrets.
   DNS alone uses a same-origin authenticated API with an operator-configured
   JSON DoH endpoint, strict limits and no sensitive logs. Probes are private.

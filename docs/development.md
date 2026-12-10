@@ -520,8 +520,9 @@ identity protects tool pages and the DNS API; GET/HEAD static assets are public.
 The gateway allowlist includes the exact local origin and Caddy strips incoming
 identity before forward auth.
 
-All transformations except DNS run in the browser. Tool navigation discards
-inputs/results. DNS sends only name/type to the app and then to the configured
+The [25-tool directory](../devtools/docs/expansion.md) groups tools into seven
+categories, with search and personal favorites. All transformations except DNS
+run in the browser. Tool navigation discards inputs/results. DNS sends only name/type to the app and then to the configured
 JSON DoH resolver. `DEVTOOLS_DNS_DOH_URL` defaults to Cloudflare and must be an
 operator-controlled HTTPS JSON endpoint. See the [app guide](../devtools/README.md)
 and [verification](../devtools/docs/verification.md). Publish the component
