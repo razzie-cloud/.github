@@ -8,11 +8,15 @@ Every UI change includes English and Hungarian copy. Run `make test-localization
 and see [the localization guide](localization.md) for catalog locations, automated
 checks and adding a language.
 
-Run `make status` from the parent root to show each initialized subrepo's branch
-(or detached HEAD), staged/unstaged/untracked files, and unpushed commits relative
-to its upstream. Without an upstream, it lists commits absent from all local
-remote-tracking refs. The command uses local refs only; fetch the subrepos first
-if you need current remote state. Uninitialized submodules are skipped.
+Run `make status` from the parent root for a compact summary of the parent and
+each initialized subrepo: branch (or detached HEAD), `clean` / `CHANGED` working
+tree, and unpushed/behind commit counts relative to its upstream. Changed files
+(staged, unstaged and untracked) and unpushed commits appear indented below the
+repo; clean repos with no unpushed commits take one line. Without an upstream,
+it counts and lists commits absent from all local remote-tracking refs instead.
+The command uses local refs only; fetch first if you need current remote state.
+Uninitialized submodules are skipped. Check the helper with
+`bash scripts/test-status.sh`.
 
 Run `make push` to show that status and each push destination, then confirm once
 with `y` or `Y` to push every initialized subrepo's current branch and all local
