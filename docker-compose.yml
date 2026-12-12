@@ -193,7 +193,7 @@ services:
       RP_NAME: Razzie Cloud local
       # Gateway ports are private; Caddy reaches it over Docker networks.
       TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
-      FORWARD_AUTH_ORIGINS: http://home.localhost:${LOCAL_PORT:-8080},http://whoami.localhost:${LOCAL_PORT:-8080},http://files.localhost:${LOCAL_PORT:-8080},http://logs.localhost:${LOCAL_PORT:-8080},http://notes.localhost:${LOCAL_PORT:-8080},http://chess.localhost:${LOCAL_PORT:-8080},http://sudoku.localhost:${LOCAL_PORT:-8080},http://planner.localhost:${LOCAL_PORT:-8080},http://devtools.localhost:${LOCAL_PORT:-8080}
+      FORWARD_AUTH_ORIGINS: http://home.localhost:${LOCAL_PORT:-8080},http://whoami.localhost:${LOCAL_PORT:-8080},http://files.localhost:${LOCAL_PORT:-8080},http://logs.localhost:${LOCAL_PORT:-8080},http://notes.localhost:${LOCAL_PORT:-8080},http://chess.localhost:${LOCAL_PORT:-8080},http://sudoku.localhost:${LOCAL_PORT:-8080},http://planner.localhost:${LOCAL_PORT:-8080},http://devtools.localhost:${LOCAL_PORT:-8080},http://metrics.localhost:${LOCAL_PORT:-8080}
     networks:
       - backend
       - web
@@ -580,10 +580,69 @@ services:
     networks:
       - backend
 
+  prometheus:
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 30s
+    image: prom/prometheus:${PROMETHEUS_IMAGE_TAG:-v3.17.0}
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --storage.tsdb.retention.size=2GB
+    volumes:
+      - ./infra/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - monitoring
+    mem_limit: 512m
+    cpus: 0.5
+
+  grafana:
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 30s
+    image: grafana/grafana:${GRAFANA_IMAGE_TAG:-13.4.0}
+    environment:
+      GF_SERVER_ROOT_URL: http://metrics.localhost:${LOCAL_PORT:-8080}
+    volumes:
+      - ./infra/monitoring/grafana.ini:/etc/grafana/grafana.ini:ro
+      - ./infra/monitoring/datasources.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+      - ./infra/monitoring/dashboards.yml:/etc/grafana/provisioning/dashboards/caddy.yml:ro
+      - ./infra/monitoring/dashboards:/etc/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    networks:
+      - web
+      - monitoring
+    mem_limit: 512m
+    cpus: 0.5
+    labels:
+      caddy: http://metrics.localhost:${LOCAL_PORT:-8080}
+      caddy.route.0_request_header: -X-Auth-Request-*
+      caddy.route.1_request_header: -Remote-*
+      caddy.route.2_request_header: -X-WEBAUTH-*
+      caddy.route.3_forward_auth: access-gateway:8080
+      caddy.route.3_forward_auth.uri: /forward_auth/admin
+      caddy.route.3_forward_auth.copy_headers: X-Auth-Request-User X-Auth-Request-Name
+      caddy.route.4_request_header: -Authorization
+      caddy.route.5_reverse_proxy: "{{upstreams 3000}}"
+
   caddy:
     build: ./infra/caddy
     image: razcloud-caddy:dev
     command: ["caddy", "docker-proxy"]
+    labels:
+      caddy_0.metrics.per_host: ""
+      # Caddy compares Host including the local port against portless matchers.
+      caddy_0.metrics.observe_catchall_hosts: ""
+      caddy_1: http://:9180
+      caddy_1.metrics: /metrics
     environment:
       CADDY_INGRESS_NETWORKS: ${COMPOSE_PROJECT_NAME:-razcloud}_web
       CADDY_DOCKER_CADDYFILE_PATH: /etc/caddy/static-assets.caddy
@@ -595,12 +654,17 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./.local/caddy-cache:/cache
     networks:
-      - web
+      web:
+      monitoring:
+        aliases:
+          - caddy-metrics
 
 networks:
   backend:
     internal: true
   web:
+  monitoring:
+    internal: true
 
 volumes:
   postgres_data:
@@ -608,6 +672,8 @@ volumes:
   nats_data:
   nats_identity:
   dozzle_data:
+  prometheus_data:
+  grafana_data:
   broker_go_build:
   gateway_go_build:
   files_go_build:

@@ -178,6 +178,30 @@ Dozzle's settings persist in the `dozzle_data` volume. Its Docker socket mount
 is read-only, but that does not restrict Docker API operations; only run this
 setup against a trusted local daemon.
 
+### Caddy metrics
+
+Open <http://metrics.localhost:8080> (or `LOCAL_PORT`) as a gateway administrator.
+Grafana's data source and English/Hungarian dashboards are already provisioned;
+there is no separate Grafana account/password setup. Home’s Administration
+section links to Metrics beside Logs. Every path uses the same
+`/forward_auth/admin` check as Dozzle. Signed-in regular users receive 403.
+Use Gateway to sign out.
+
+Prometheus scrapes Caddy every 30 seconds on a private `monitoring` network.
+Neither Prometheus nor the Caddy metrics listener publishes a host port. Local
+Caddy keeps its admin API on loopback. Local metrics also enable
+`observe_catchall_hosts` because browser Host headers include `LOCAL_PORT`;
+production keeps the default restriction to configured hosts. `make local-up` starts the two additional
+services and creates the `prometheus_data` and `grafana_data` named volumes
+automatically, preserving existing credentials and data. Shared settings live in
+`infra/monitoring/`; `PROMETHEUS_IMAGE_TAG` and `GRAFANA_IMAGE_TAG` optionally
+override the pinned local image selections.
+
+Prometheus has a 512 MiB / 0.5 CPU limit and a 15-day / 2 GB retention threshold;
+Grafana has a 512 MiB / 0.5 CPU limit. Allow additional disk space for WAL/head
+files. See [production operations](../infra/docs/operations.md#caddy-usage-metrics)
+for panel semantics and Swarm-managed storage.
+
 ### Static asset caching
 
 Compose builds a custom Caddy image from `infra/caddy` and runs `caddy docker-proxy`.

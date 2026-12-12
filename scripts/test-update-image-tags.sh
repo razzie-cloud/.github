@@ -9,6 +9,8 @@ cp "$source_root/scripts/update-image-tags.sh" "$fixture_root/scripts/"
 cat > "$fixture_root/infra/.env.example" <<'ENV'
 DOMAIN=example.test
 DOZZLE_IMAGE_TAG=example-default
+PROMETHEUS_IMAGE_TAG=prometheus-example
+GRAFANA_IMAGE_TAG=grafana-example
 ENV
 cat > "$fixture_root/bin/git" <<'GIT'
 #!/usr/bin/env bash
@@ -62,6 +64,8 @@ cat > "$selection" <<'ENV'
 # preserve operator selections
 DOMAIN=custom.test
 DOZZLE_IMAGE_TAG=operator-choice
+PROMETHEUS_IMAGE_TAG=prometheus-operator
+GRAFANA_IMAGE_TAG=grafana-operator
 UUID_SERVER_IMAGE_TAG=keep-extra
 FILES_IMAGE_TAG=old
 export FILES_IMAGE_TAG=duplicate
@@ -84,10 +88,12 @@ rg -qx 'DEVTOOLS_IMAGE_TAG=v1.10.0' "$selection"
 [[ "$(rg -c '^CADDY_IMAGE=' "$selection")" == 1 ]]
 rg -qx 'CADDY_IMAGE=ghcr.io/razzie-cloud/caddy:v2.10.0-r10' "$selection"
 rg -qx 'DOZZLE_IMAGE_TAG=operator-choice' "$selection"
+rg -qx 'PROMETHEUS_IMAGE_TAG=prometheus-operator' "$selection"
+rg -qx 'GRAFANA_IMAGE_TAG=grafana-operator' "$selection"
 rg -qx 'UUID_SERVER_IMAGE_TAG=keep-extra' "$selection"
 rg -qx 'DOMAIN=custom.test' "$selection"
-[[ "$(rg -c 'ls-remote' "$TAG_FIXTURE_LOG")" == 9 ]]
-[[ "$(rg -c 'fetch --no-recurse-submodules origin tag' "$TAG_FIXTURE_LOG")" == 9 ]]
+[[ "$(rg -c 'ls-remote' "$TAG_FIXTURE_LOG")" == 10 ]]
+[[ "$(rg -c 'fetch --no-recurse-submodules origin tag' "$TAG_FIXTURE_LOG")" == 10 ]]
 rg -q 'fetch --no-recurse-submodules origin tag caddy-v2\.10\.0-r10$' "$TAG_FIXTURE_LOG"
 printf 'https://ghcr.io/token\nhttps://ghcr.io/v2/razzie-cloud/caddy/manifests/%s\n' v2.11.0 > "$fixture_root/expected-ghcr"
 printf 'https://ghcr.io/v2/razzie-cloud/caddy/manifests/%s\n' v2.10.0-r11 v2.10.0-r10 >> "$fixture_root/expected-ghcr"
@@ -128,7 +134,13 @@ cmp "$selection" "$fixture_root/expected.env"
 unset TAG_FAIL_FETCH
 bash "$fixture_root/scripts/update-image-tags.sh" "$fixture_root/infra/new.env" > /dev/null
 rg -qx 'DOZZLE_IMAGE_TAG=example-default' "$fixture_root/infra/new.env"
+rg -qx 'PROMETHEUS_IMAGE_TAG=prometheus-example' "$fixture_root/infra/new.env"
+rg -qx 'GRAFANA_IMAGE_TAG=grafana-example' "$fixture_root/infra/new.env"
 rg -qx 'CHESS_IMAGE_TAG=2.0.0' "$fixture_root/infra/new.env"
 rg -qx 'SUDOKU_IMAGE_TAG=v1.10.0' "$fixture_root/infra/new.env"
 rg -qx 'CADDY_IMAGE=ghcr.io/razzie-cloud/caddy:v2.10.0-r10' "$fixture_root/infra/new.env"
+sed '/^PROMETHEUS_IMAGE_TAG=/d; /^GRAFANA_IMAGE_TAG=/d' "$selection" > "$fixture_root/infra/older.env"
+bash "$fixture_root/scripts/update-image-tags.sh" "$fixture_root/infra/older.env" > /dev/null
+rg -qx 'PROMETHEUS_IMAGE_TAG=prometheus-example' "$fixture_root/infra/older.env"
+rg -qx 'GRAFANA_IMAGE_TAG=grafana-example' "$fixture_root/infra/older.env"
 printf 'Image-tag selection fixtures passed (app releases, Caddy publication, atomic failures).\n'

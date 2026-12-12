@@ -84,6 +84,13 @@ if [[ -z "$dozzle_tag" ]]; then
   exit 1
 fi
 
+prometheus_tag="$(awk -F= '$1 == "PROMETHEUS_IMAGE_TAG" { print $2; exit }' "$project_root/infra/.env.example")"
+grafana_tag="$(awk -F= '$1 == "GRAFANA_IMAGE_TAG" { print $2; exit }' "$project_root/infra/.env.example")"
+if [[ -z "$prometheus_tag" || -z "$grafana_tag" ]]; then
+  printf 'Monitoring image tags are missing from infra/.env.example\n' >&2
+  exit 1
+fi
+
 source_file="$env_file"
 if [[ ! -e "$source_file" ]]; then
   source_file="$project_root/infra/.env.example"
@@ -95,9 +102,9 @@ trap '[[ -z "$temporary" ]] || rm -f -- "$temporary"' EXIT
 # Replace only service tag assignments, preserving operator settings and comments.
 awk -v broker="${tags[0]}" -v gateway="${tags[1]}" -v files="${tags[2]}" \
   -v notes="${tags[3]}" -v landing="${tags[4]}" -v chess="${tags[5]}" -v sudoku="${tags[6]}" -v planner="${tags[7]}" -v devtools="${tags[8]}" \
-  -v caddy="$caddy_image" -v dozzle="$dozzle_tag" '
+  -v caddy="$caddy_image" -v dozzle="$dozzle_tag" -v prometheus="$prometheus_tag" -v grafana="$grafana_tag" '
   BEGIN {
-    count = split("DATABASE_BROKER_IMAGE_TAG ACCESS_GATEWAY_IMAGE_TAG FILES_IMAGE_TAG NOTES_IMAGE_TAG LANDING_IMAGE_TAG CHESS_IMAGE_TAG SUDOKU_IMAGE_TAG PLANNER_IMAGE_TAG DEVTOOLS_IMAGE_TAG CADDY_IMAGE DOZZLE_IMAGE_TAG", keys, " ")
+    count = split("DATABASE_BROKER_IMAGE_TAG ACCESS_GATEWAY_IMAGE_TAG FILES_IMAGE_TAG NOTES_IMAGE_TAG LANDING_IMAGE_TAG CHESS_IMAGE_TAG SUDOKU_IMAGE_TAG PLANNER_IMAGE_TAG DEVTOOLS_IMAGE_TAG CADDY_IMAGE DOZZLE_IMAGE_TAG PROMETHEUS_IMAGE_TAG GRAFANA_IMAGE_TAG", keys, " ")
     tags[keys[1]] = broker
     tags[keys[2]] = gateway
     tags[keys[3]] = files
@@ -109,6 +116,8 @@ awk -v broker="${tags[0]}" -v gateway="${tags[1]}" -v files="${tags[2]}" \
     tags[keys[9]] = devtools
     tags[keys[10]] = caddy
     tags[keys[11]] = dozzle
+    tags[keys[12]] = prometheus
+    tags[keys[13]] = grafana
   }
   match($0, /^[[:space:]]*(export[[:space:]]+)?[A-Z_]+[[:space:]]*=/) {
     key = substr($0, 1, RLENGTH)
@@ -116,7 +125,7 @@ awk -v broker="${tags[0]}" -v gateway="${tags[1]}" -v files="${tags[2]}" \
     gsub(/[[:space:]=]/, "", key)
     if (key in tags) {
       if (!seen[key]++) {
-        if (key == "DOZZLE_IMAGE_TAG") print
+        if (key == "DOZZLE_IMAGE_TAG" || key == "PROMETHEUS_IMAGE_TAG" || key == "GRAFANA_IMAGE_TAG") print
         else print key "=" tags[key]
       }
       next
