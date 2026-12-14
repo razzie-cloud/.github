@@ -559,3 +559,18 @@ JSON DoH resolver. `DEVTOOLS_DNS_DOH_URL` defaults to Cloudflare and must be an
 operator-controlled HTTPS JSON endpoint. See the [app guide](../devtools/README.md)
 and [verification](../devtools/docs/verification.md). Publish the component
 repository/image before publishing a parent pin or selecting a Swarm release.
+
+### Gomoku
+
+`make local-up` builds the new independent Gomoku checkout, including pinned
+Rapfi and its matching weights, and prepares `.local/broker-auth/gomoku.token`
+before starting containers. No operator engine secret or manual network download
+is needed. The first engine build requires network access and a C++ toolchain in
+its build stage. Its own database is provisioned through `postgres/gomoku`.
+
+Use `gomoku.localhost:${LOCAL_PORT}` for signed-in play and
+`shared-gomoku.localhost:${LOCAL_PORT}` for guest/view links. Each app container
+runs one bounded Rapfi search at a time (1.25 CPU / 512 MiB); no bot worker service
+is needed. Existing services, settings and volumes are preserved. Remote
+commit/image publication remains pending as described in
+[the handoff](../gomoku/docs/release.md).

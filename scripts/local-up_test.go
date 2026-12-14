@@ -41,6 +41,7 @@ printf 'go %s\n' "$*" >> "$UP_LOG"
 root="${2%/database-broker}"
 /bin/mkdir -p "$root/.local/broker-auth"
 printf fixture-token > "$root/.local/broker-auth/planner.token"
+printf fixture-gomoku-token > "$root/.local/broker-auth/gomoku.token"
 `,
 		"docker": `#!/bin/sh
 printf 'docker %s\n' "$*" >> "$UP_LOG"
@@ -51,6 +52,7 @@ for arg do
   if [ "$arg" = config ]; then [ "$FAKE_FAIL" != config ] || exit 1; fi
   if [ "$arg" = up ]; then
     [ -s "${UP_LOG%/commands.log}/.local/broker-auth/planner.token" ] || exit 99
+    [ -s "${UP_LOG%/commands.log}/.local/broker-auth/gomoku.token" ] || exit 99
     [ "$FAKE_FAIL" != up ] || exit 1
   fi
 done

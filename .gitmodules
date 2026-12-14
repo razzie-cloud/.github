@@ -28,3 +28,6 @@
 [submodule "devtools"]
 	path = devtools
 	url = https://github.com/razzie-cloud/devtools.git
+[submodule "gomoku"]
+	path = gomoku
+	url = https://github.com/razzie-cloud/gomoku.git

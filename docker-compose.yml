@@ -193,7 +193,7 @@ services:
       RP_NAME: Razzie Cloud local
       # Gateway ports are private; Caddy reaches it over Docker networks.
       TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
-      FORWARD_AUTH_ORIGINS: http://home.localhost:${LOCAL_PORT:-8080},http://whoami.localhost:${LOCAL_PORT:-8080},http://files.localhost:${LOCAL_PORT:-8080},http://logs.localhost:${LOCAL_PORT:-8080},http://notes.localhost:${LOCAL_PORT:-8080},http://chess.localhost:${LOCAL_PORT:-8080},http://sudoku.localhost:${LOCAL_PORT:-8080},http://planner.localhost:${LOCAL_PORT:-8080},http://devtools.localhost:${LOCAL_PORT:-8080},http://metrics.localhost:${LOCAL_PORT:-8080}
+      FORWARD_AUTH_ORIGINS: http://home.localhost:${LOCAL_PORT:-8080},http://whoami.localhost:${LOCAL_PORT:-8080},http://files.localhost:${LOCAL_PORT:-8080},http://logs.localhost:${LOCAL_PORT:-8080},http://notes.localhost:${LOCAL_PORT:-8080},http://chess.localhost:${LOCAL_PORT:-8080},http://sudoku.localhost:${LOCAL_PORT:-8080},http://gomoku.localhost:${LOCAL_PORT:-8080},http://planner.localhost:${LOCAL_PORT:-8080},http://devtools.localhost:${LOCAL_PORT:-8080},http://metrics.localhost:${LOCAL_PORT:-8080}
     networks:
       - backend
       - web
@@ -420,6 +420,70 @@ services:
       BOT_WEBHOOK_URL: http://chess:8082/bot/moves
       BOT_PORT: "8082"
       BOT_TOKEN: ${CHESS_BOT_TOKEN:?Set CHESS_BOT_TOKEN to a random 32+ character token}
+    networks:
+      - backend
+      - web
+    depends_on:
+      access-gateway:
+        condition: service_healthy
+      database-broker:
+        condition: service_healthy
+
+  gomoku:
+    labels:
+      caddy: http://gomoku.localhost:${LOCAL_PORT:-8080}
+      caddy.@assets.method: GET HEAD
+      caddy.@assets.path: /static/*
+      caddy.route.0_route: "@assets"
+      caddy.route.0_route.import: "public_asset_proxy {{upstreams 8080}}"
+      caddy.route.1_request_header: -X-Auth-Request-User
+      caddy.route.2_request_header: -X-Auth-Request-Name
+      caddy.route.3_request_header: -X-Auth-Request-Token
+      caddy.route.4_forward_auth: access-gateway:8080
+      caddy.route.4_forward_auth.uri: /forward_auth
+      caddy.route.4_forward_auth.copy_headers: X-Auth-Request-User X-Auth-Request-Name X-Auth-Request-Token
+      caddy.route.5_reverse_proxy: "{{upstreams 8080}}"
+      caddy_1: http://shared-gomoku.localhost:${LOCAL_PORT:-8080}
+      caddy_1.@assets.method: GET HEAD
+      caddy_1.@assets.path: /static/*
+      caddy_1.route.0_request_header: -X-Auth-Request-User
+      caddy_1.route.1_request_header: -X-Auth-Request-Name
+      caddy_1.route.2_request_header: -X-Auth-Request-Token
+      caddy_1.route.3_handle: /g
+      caddy_1.route.3_handle.reverse_proxy: "{{upstreams 8080}}"
+      caddy_1.route.4_handle: /guest-sessions
+      caddy_1.route.4_handle.reverse_proxy: "{{upstreams 8080}}"
+      caddy_1.route.5_handle: /play/*
+      caddy_1.route.5_handle.reverse_proxy: "{{upstreams 8080}}"
+      caddy_1.route.6_handle: /watch/*
+      caddy_1.route.6_handle.reverse_proxy: "{{upstreams 8080}}"
+      caddy_1.route.7_route: "@assets"
+      caddy_1.route.7_route.import: "public_asset_proxy {{upstreams 8080}}"
+      caddy_1.route.8_handle.respond: "404"
+    <<: *air
+    image: razcloud-gomoku:dev
+    build:
+      <<: *air-build
+      context: ./gomoku
+      network: host
+    volumes:
+      - ./gomoku:/src:ro
+      - gomoku_go_build:/tmp/go-build
+      - type: bind
+        source: ./.local/broker-auth/gomoku.token
+        target: /run/secrets/broker_token
+        read_only: true
+        bind:
+          create_host_path: false
+    environment:
+      BROKER_TOKEN_FILE: /run/secrets/broker_token
+      ACCESS_GATEWAY_URL: http://access-gateway:8080
+      POSTGRES_URI_FROM: http://database-broker:8080/v1/instances/postgres/gomoku/uri?client=gomoku
+      ORIGIN: http://gomoku.localhost:${LOCAL_PORT:-8080}
+      SHARE_ORIGIN: http://shared-gomoku.localhost:${LOCAL_PORT:-8080}
+      LANDING_ORIGIN: http://home.localhost:${LOCAL_PORT:-8080}
+    cpus: 1.25
+    mem_limit: 512m
     networks:
       - backend
       - web
@@ -680,6 +744,7 @@ volumes:
   notes_go_build:
   chess_go_build:
   sudoku_go_build:
+  gomoku_go_build:
   planner_go_build:
   devtools_go_build:
   landing_go_build:

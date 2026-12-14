@@ -78,7 +78,7 @@ source remain authoritative for service-specific details.
 ## Repository boundaries and Git workflow
 
 - This is the Razzie Cloud parent repository. `access-gateway/`, `database-broker/`, `files/`,
-  `notes/`, `chess/`, `sudoku/`, `planner/`, `devtools/`, `landing/`, and `infra/` are Git submodules with separate histories and GitHub remotes
+  `notes/`, `chess/`, `gomoku/`, `sudoku/`, `planner/`, `devtools/`, `landing/`, and `infra/` are Git submodules with separate histories and GitHub remotes
   under `razzie-cloud`. Use standard `git submodule` commands.
 - Keep root documentation and coordination files in the parent. Change service
   code and deployment files in their owning submodule. Do not copy child source
@@ -370,6 +370,23 @@ source remain authoritative for service-specific details.
 - Run build/vet/unit/race checks inside `chess/`; database tests require disposable
   loopback `TEST_DATABASE_URL`. See the service verification report for actual
   passes and remaining browser/live acceptance limits.
+
+### gomoku
+
+- Independent Go submodule `github.com/razzie-cloud/gomoku`; read
+  `gomoku/AGENTS.md`, `gomoku/docs/reference.md` and `gomoku/docs/verification.md`.
+  Registered as `gomoku/` with origin `https://github.com/razzie-cloud/gomoku.git`.
+  Commit/image publication remains pending. See `gomoku/docs/release.md`.
+- Freestyle 9/13/15/19 boards, explicit custom setups, public human guest/view
+  capabilities, bounded Rapfi at five levels, approved human undo/immediate bot
+  undo, durable Sessions/Archive and 18 verified four-to-six-move tactical puzzles. PostgreSQL
+  owns games, generations, sessions, retry receipts and immutable puzzle progress.
+- Signed Gateway identity protects `gomoku`; `shared-gomoku` admits only capability
+  routes/assets. Compose prepares its scoped `postgres/gomoku` broker token.
+  Swarm uses GOMOKU_IMAGE_TAG, two replicas and per-replica 1.25 CPU / 512 MiB.
+  Pinned Rapfi, matching weights and corresponding source ship in both images.
+- Run build/vet/full/race checks in gomoku/. Disposable loopback TEST_DATABASE_URL,
+  CHROMIUM_EXECUTABLE_PATH and TEST_RAPFI_PATH enable database/browser/engine tests.
 
 ### sudoku
 

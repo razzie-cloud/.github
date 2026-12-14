@@ -13,6 +13,7 @@ use and tracks their independent repositories as Git submodules.
 | [files](files/README.md) | Browse, upload, and share S3 files, with optional rclone encryption |
 | [notes](notes/README.md) | Markdown notes with user-managed S3 connections, optional rclone encryption, and search |
 | [chess](chess/README.md) | Private guest/bot matches, permanent Sessions/Archive history and curated mate puzzles |
+| [gomoku](gomoku/README.md) | Freestyle games with guests or Rapfi, custom boards, undo, history and tactical puzzles |
 | [sudoku](sudoku/README.md) | Five random-game difficulties, saved attempts, and numbered puzzle collections |
 | [planner](planner/README.md) | Private manual ticket boards, reusable types, Markdown cards and color swatches |
 | [devtools](devtools/README.md) | Private browser developer tools with bounded DNS lookups |
@@ -89,6 +90,8 @@ then sign in. The token is logged only once when generated.
 | <http://shared-chess.localhost:8080> | Guest playing/viewing links only; the root returns 404 |
 | <http://planner.localhost:8080> | Planner: create boards and move Markdown cards by hand |
 | <http://devtools.localhost:8080> | Dev Tools: JSON, tokens, time, encoding, URLs, UUIDs, diff, hashes and DNS |
+| <http://gomoku.localhost:8080> | Gomoku: custom boards, human/Rapfi games, history and puzzles |
+| <http://shared-gomoku.localhost:8080> | Gomoku guest playing/viewing links only |
 | <http://sudoku.localhost:8080> | Sudoku: generate a game or resume a saved game or puzzle |
 | <http://logs.localhost:8080> | Dozzle: view container logs as an administrator |
 | <http://shared-files.localhost:8080> | Public share host: open a link created in Files; the root returns 404 |
@@ -139,3 +142,8 @@ Signed-in Home is served at `home.razzie.cloud` (`home.localhost:8080` locally).
 Direct sign-in redirects there; device and session management remains in Access
 Gateway. App-initiated sign-in returns to the requested app. Both Home and the
 public apex use the landing image and configured app list.
+
+Gomoku is registered as the `gomoku/` submodule using
+`https://github.com/razzie-cloud/gomoku.git`. Its component commit must be pushed
+before publishing the parent pin so fresh clones can recover it; see
+[the publication handoff](gomoku/docs/release.md).

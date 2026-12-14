@@ -50,5 +50,5 @@ local-auth:
 test-localization:
 	python3 scripts/test-localization.py
 	python3 scripts/check-localization.py
-	@for app in access-gateway files notes chess sudoku planner; do go -C "$$app" test ./internal/web || exit; done
+	@for app in access-gateway files notes chess sudoku gomoku planner; do go -C "$$app" test ./internal/web || exit; done
 	@for app in landing devtools; do go -C "$$app" test ./internal/locale || exit; done
