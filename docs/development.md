@@ -204,6 +204,9 @@ for panel semantics and Swarm-managed storage.
 
 ### Static asset caching
 
+For a new service, follow the
+[static asset cache integration guide](caddy-static-asset-cache.md).
+
 Compose builds a custom Caddy image from `infra/caddy` and runs `caddy docker-proxy`.
 The image's `static-assets.caddy` supplies shared cache snippets; host routes
 come from container labels on the project's web network. Bundled GET/HEAD
