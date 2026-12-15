@@ -6,7 +6,11 @@
    are a recurring problem. For every UI change, check shared edges, centerlines,
    control heights and default margins before calling it done. Verify adjacent
    controls in both themes and at mobile, tablet and desktop widths; inspect
-   rendered screenshots as well as browser geometry checks.
+   rendered screenshots as well as browser geometry checks. Across all apps,
+   align inline icons and status circles with the visible text, not just its
+   line box: font metrics and icon shadows can make mathematically centered
+   items look misaligned. Inspect the actual icon/text pair in screenshots;
+   `align-items: center` or a passing geometry check alone is not verification.
 2. **Push only on explicit request.** Never push commits unless the user
    explicitly asks. A request to implement, fix, test, or commit changes does
    not authorize pushing them.
