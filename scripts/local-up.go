@@ -91,6 +91,9 @@ func localUp(root string) error {
 	if _, err := os.Stat(filepath.Join(root, "services", "watchtower", "go.mod")); err != nil {
 		return errors.New("Watchtower checkout is incomplete: run git submodule update --init --recursive -- services/watchtower before retrying make local-up")
 	}
+	if _, err := os.Stat(filepath.Join(root, "services", "userkv", "go.mod")); err != nil {
+		return errors.New("UserKV checkout is incomplete: run git submodule update --init --recursive -- services/userkv before retrying make local-up")
+	}
 	created, err := prepareLocalEnv(root)
 	if err != nil {
 		return err

@@ -55,6 +55,7 @@ services:
       - landing_go_build:/tmp/go-build
       - ${LANDING_APPS_FILE:-./services/landing/apps.example.json}:/etc/landing/apps.json:ro
     networks:
+      - home-userkv
       - web
     depends_on:
       access-gateway:
@@ -566,6 +567,35 @@ services:
       database-broker:
         condition: service_healthy
 
+  userkv:
+    <<: *air
+    image: razcloud-userkv:dev
+    build:
+      <<: *air-build
+      context: ./services/userkv
+      network: host
+    volumes:
+      - ./services/userkv:/src:ro
+      - userkv_go_build:/tmp/go-build
+      - type: bind
+        source: ./.local/broker-auth/userkv.token
+        target: /run/secrets/broker_token
+        read_only: true
+        bind:
+          create_host_path: false
+    environment:
+      BROKER_TOKEN_FILE: /run/secrets/broker_token
+      ACCESS_GATEWAY_URL: http://access-gateway:8080
+      POSTGRES_URI_FROM: http://database-broker:8080/v1/instances/postgres/userkv/uri?client=userkv
+    networks:
+      - home-userkv
+      - backend
+    depends_on:
+      access-gateway:
+        condition: service_healthy
+      database-broker:
+        condition: service_healthy
+
   planner:
     labels:
       caddy: http://planner.localhost:${LOCAL_PORT:-8080}
@@ -838,6 +868,8 @@ services:
           - caddy-metrics
 
 networks:
+  home-userkv:
+    internal: true
   backend:
     internal: true
   web:
@@ -864,6 +896,7 @@ volumes:
   chess_go_build:
   sudoku_go_build:
   gomoku_go_build:
+  userkv_go_build:
   planner_go_build:
   collections_go_build:
   watchtower_go_build:

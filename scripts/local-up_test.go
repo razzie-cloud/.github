@@ -13,12 +13,15 @@ func fixture(t *testing.T) (string, func() string) {
 	t.Helper()
 	root := filepath.Join(t.TempDir(), "checkout with spaces")
 	bin := filepath.Join(t.TempDir(), "bin")
-	for _, path := range []string{root, bin, filepath.Join(root, "services", "watchtower"), filepath.Join(root, "services", "collections")} {
+	for _, path := range []string{root, bin, filepath.Join(root, "services", "userkv"), filepath.Join(root, "services", "watchtower"), filepath.Join(root, "services", "collections")} {
 		if err := os.MkdirAll(path, 0755); err != nil {
 			t.Fatal(err)
 		}
 	}
 	if err := os.WriteFile(filepath.Join(root, "services", "collections", "go.mod"), []byte("module fixture\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "services", "userkv", "go.mod"), []byte("module fixture\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(root, "services", "watchtower", "go.mod"), []byte("module fixture\n"), 0644); err != nil {
@@ -49,6 +52,7 @@ root="${2%/services/database-broker}"
 printf fixture-token > "$root/.local/broker-auth/planner.token"
 printf fixture-gomoku-token > "$root/.local/broker-auth/gomoku.token"
 printf fixture-collections-token > "$root/.local/broker-auth/collections.token"
+printf fixture-userkv-token > "$root/.local/broker-auth/userkv.token"
 printf fixture-watchtower-token > "$root/.local/broker-auth/watchtower.token"
 `,
 		"docker": `#!/bin/sh
@@ -62,6 +66,7 @@ for arg do
     [ -s "${UP_LOG%/commands.log}/.local/broker-auth/planner.token" ] || exit 99
     [ -s "${UP_LOG%/commands.log}/.local/broker-auth/gomoku.token" ] || exit 99
     [ -s "${UP_LOG%/commands.log}/.local/broker-auth/collections.token" ] || exit 99
+    [ -s "${UP_LOG%/commands.log}/.local/broker-auth/userkv.token" ] || exit 99
     [ -s "${UP_LOG%/commands.log}/.local/broker-auth/watchtower.token" ] || exit 99
     [ -s "${UP_LOG%/commands.log}/.local/watchtower-auth/eligibility.token" ] || exit 99
     [ "$FAKE_FAIL" != up ] || exit 1

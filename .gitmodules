@@ -37,3 +37,6 @@
 [submodule "watchtower"]
 	path = services/watchtower
 	url = https://github.com/razzie-cloud/watchtower.git
+[submodule "userkv"]
+	path = services/userkv
+	url = https://github.com/razzie-cloud/userkv.git

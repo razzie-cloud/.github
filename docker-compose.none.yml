@@ -49,6 +49,12 @@ services:
     environment:
       BROKER_TOKEN_FILE: ""
 
+  userkv:
+    volumes: !override
+      - ./services/userkv:/src:ro
+      - userkv_go_build:/tmp/go-build
+    environment:
+      BROKER_TOKEN_FILE: ""
   planner:
     volumes: !override
       - ./services/planner:/src:ro

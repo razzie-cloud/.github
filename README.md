@@ -12,6 +12,7 @@ Service checkouts live under `services/`; deployment infrastructure stays in `in
 | --- | --- |
 | [access-gateway](services/access-gateway/README.md) | Passkey accounts, device enrollment, user management, and shared sign-in for protected apps |
 | [database-broker](services/database-broker/README.md) | Provisions per-service PostgreSQL databases, Valkey databases, and NATS JetStream accounts |
+| [userkv](services/userkv/README.md) | Private per-user JSON preferences with app-controlled read access. |
 | [files](services/files/README.md) | Browse, upload, and share S3 files, with optional rclone encryption |
 | [notes](services/notes/README.md) | Markdown notes with user-managed S3 connections, optional rclone encryption, and search |
 | [chess](services/chess/README.md) | Private guest/bot matches, permanent Sessions/Archive history and curated mate puzzles |

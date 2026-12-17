@@ -81,7 +81,7 @@ source remain authoritative for service-specific details.
 
 ## Repository boundaries and Git workflow
 
-- This is the Razzie Cloud parent repository. `services/access-gateway/`, `services/database-broker/`, `services/files/`,
+- This is the Razzie Cloud parent repository. `services/access-gateway/`, `services/database-broker/`, `services/userkv/`, `services/files/`,
   `services/notes/`, `services/chess/`, `services/gomoku/`, `services/sudoku/`, `services/planner/`, `services/collections/`, `services/watchtower/`, `services/devtools/`, `services/landing/`, and `infra/` are Git submodules with separate histories and GitHub remotes
   under `razzie-cloud`. Use standard `git submodule` commands.
 - Keep root documentation and coordination files in the parent. Change service
@@ -103,6 +103,15 @@ source remain authoritative for service-specific details.
 - A more specific `AGENTS.md` inside a component applies to that component.
 
 ## Architecture and source map
+
+### userkv
+
+- Independent private Go API. See `services/userkv/AGENTS.md` and
+  `services/userkv/README.md`. Forward the existing signed Gateway assertion
+  only during the original verified app request.
+- PostgreSQL owns preferences by user UUID, writer origin and key. Read scope
+  never grants writes. Local startup prepares `postgres/userkv`. Swarm uses
+  two replicas and `USERKV_IMAGE_TAG`. Keep it off public routes.
 
 ### devtools
 
