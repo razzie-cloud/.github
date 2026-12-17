@@ -111,6 +111,9 @@ func localUp(root string) error {
 		"--deployment-id", "razzie-cloud-development"); err != nil {
 		return errors.New("broker credential preparation failed; startup stopped before creating containers")
 	}
+	if err := prepareWatchtowerToken(root); err != nil {
+		return fmt.Errorf("prepare local Watchtower eligibility token: %w", err)
+	}
 	fmt.Println("Building and starting the local stack; the first build can take several minutes…")
 	if err := run("docker", append(compose, "up", "--build", "--detach", "--wait", "--wait-timeout", "300")...); err != nil {
 		_ = run("docker", append(compose, "ps")...)
@@ -203,4 +206,40 @@ func prepareLocalEnv(root string) (bool, error) {
 		return false, errors.New("cannot finish writing .env")
 	}
 	return true, nil
+}
+
+// Publish the token atomically so concurrent local starts use the same value.
+func prepareWatchtowerToken(root string) error {
+	dir := filepath.Join(root, ".local", "watchtower-auth")
+	path := filepath.Join(dir, "eligibility.token")
+	if raw, err := os.ReadFile(path); err == nil {
+		token, err := hex.DecodeString(strings.TrimSpace(string(raw)))
+		if err != nil || len(token) != 32 {
+			return errors.New("existing Watchtower eligibility token is invalid")
+		}
+		return nil
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return err
+	}
+	file, err := os.CreateTemp(dir, ".eligibility-")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(file.Name())
+	var raw [32]byte
+	if _, err := rand.Read(raw[:]); err != nil {
+		return errors.Join(err, file.Close())
+	}
+	_, err = file.WriteString(hex.EncodeToString(raw[:]))
+	if err = errors.Join(err, file.Close()); err != nil {
+		return err
+	}
+	err = os.Link(file.Name(), path)
+	if errors.Is(err, os.ErrExist) {
+		return prepareWatchtowerToken(root)
+	}
+	return err
 }

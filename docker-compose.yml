@@ -181,8 +181,17 @@ services:
     volumes:
       - ./services/access-gateway:/src:ro
       - gateway_go_build:/tmp/go-build
+      - type: bind
+        source: ./.local/watchtower-auth/eligibility.token
+        target: /run/secrets/watchtower_eligibility_token
+        read_only: true
+        bind:
+          create_host_path: false
       - ./.local/broker-auth/access_gateway.token:/run/secrets/broker_token:ro
     environment:
+      WATCHTOWER_ORIGIN: http://watchtower.localhost:${LOCAL_PORT:-8080}
+      WATCHTOWER_ELIGIBILITY_SUBNET: ${WATCHTOWER_LOCAL_SUBNET:-172.31.226.0/28}
+      WATCHTOWER_ELIGIBILITY_TOKEN_FILE: /run/secrets/watchtower_eligibility_token
       BROKER_TOKEN_FILE: /run/secrets/broker_token
       POSTGRES_URI_FROM: http://database-broker:8080/v1/instances/postgres/access_gateway/uri?client=access_gateway
       REDIS_URI_FROM: http://database-broker:8080/v1/instances/valkey/access_gateway/uri?client=access_gateway
@@ -195,8 +204,11 @@ services:
       TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
       FORWARD_AUTH_ORIGINS: http://home.localhost:${LOCAL_PORT:-8080},http://whoami.localhost:${LOCAL_PORT:-8080},http://files.localhost:${LOCAL_PORT:-8080},http://logs.localhost:${LOCAL_PORT:-8080},http://notes.localhost:${LOCAL_PORT:-8080},http://chess.localhost:${LOCAL_PORT:-8080},http://sudoku.localhost:${LOCAL_PORT:-8080},http://gomoku.localhost:${LOCAL_PORT:-8080},http://planner.localhost:${LOCAL_PORT:-8080},http://collections.localhost:${LOCAL_PORT:-8080},http://watchtower.localhost:${LOCAL_PORT:-8080},http://devtools.localhost:${LOCAL_PORT:-8080},http://metrics.localhost:${LOCAL_PORT:-8080}
     networks:
-      - backend
-      - web
+      backend:
+      web:
+      watchtower-eligibility:
+        aliases:
+          - watchtower-eligibility
     depends_on:
       database-broker:
         condition: service_healthy
@@ -668,12 +680,21 @@ services:
       - ./services/watchtower:/src:ro
       - watchtower_go_build:/tmp/go-build
       - type: bind
+        source: ./.local/watchtower-auth/eligibility.token
+        target: /run/secrets/watchtower_eligibility_token
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
         source: ./.local/broker-auth/watchtower.token
         target: /run/secrets/broker_token
         read_only: true
         bind:
           create_host_path: false
     environment:
+      SCHEDULING_ENABLED: ${WATCHTOWER_SCHEDULING_ENABLED:-false}
+      ELIGIBILITY_ORIGIN: http://watchtower-eligibility:8081
+      ELIGIBILITY_TOKEN_FILE: /run/secrets/watchtower_eligibility_token
       BROKER_TOKEN_FILE: /run/secrets/broker_token
       ACCESS_GATEWAY_URL: http://access-gateway:8080
       POSTGRES_URI_FROM: http://database-broker:8080/v1/instances/postgres/watchtower/uri?client=watchtower
@@ -684,6 +705,7 @@ services:
     networks:
       - backend
       - web
+      - watchtower-eligibility
     depends_on:
       access-gateway:
         condition: service_healthy
@@ -821,6 +843,11 @@ networks:
   web:
   monitoring:
     internal: true
+  watchtower-eligibility:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${WATCHTOWER_LOCAL_SUBNET:-172.31.226.0/28}
 
 volumes:
   postgres_data:

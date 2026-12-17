@@ -110,7 +110,7 @@ func TestCrossAppIngestion(t *testing.T) {
 					b.Run(`el('[data-action=runs]').click();await wait(()=>location.pathname.includes('/runs/')&&document.querySelector('.delivery-result'));assert(el('.delivery-result').textContent.includes('Record appended'),'first append');`)
 					assertRows(t, c, 1)
 					// The second append commits, loses its response, and retries on another store.
-					if _, e := w.Store.DB().Exec(`DELETE FROM fetch_limits`); e != nil {
+					if _, e := w.Store.DB().Exec(`DELETE FROM fetch_limits; DELETE FROM source_starts`); e != nil {
 						t.Fatal(e)
 					}
 					c.DropReply.Store(true)

@@ -603,7 +603,10 @@ Use `make local-up` with the independent Watchtower checkout present. Air serves
 identity scopes all monitors, results and inbox items. Tests and live checks use
 the same public HTTPS policy. The [module guide](../services/watchtower/README.md) covers
 disposable database and Chromium checks. Watchtower is an independent Git submodule;
-background work requires a reviewed private Gateway eligibility contract.
+scheduling is opt-in. Set `WATCHTOWER_SCHEDULING_ENABLED=true` in the local
+environment and rerun `make local-up` to exercise it. Local startup prepares the
+shared service token for the private Gateway listener. See the
+[Swarm scheduling guide](../infra/docs/operations.md#watchtower-scheduling).
 
 ## Manual Watchtower ingestion into Collections
 

@@ -63,6 +63,7 @@ for arg do
     [ -s "${UP_LOG%/commands.log}/.local/broker-auth/gomoku.token" ] || exit 99
     [ -s "${UP_LOG%/commands.log}/.local/broker-auth/collections.token" ] || exit 99
     [ -s "${UP_LOG%/commands.log}/.local/broker-auth/watchtower.token" ] || exit 99
+    [ -s "${UP_LOG%/commands.log}/.local/watchtower-auth/eligibility.token" ] || exit 99
     [ "$FAKE_FAIL" != up ] || exit 1
   fi
 done
@@ -226,5 +227,28 @@ func TestLocalUpMissingWatchtower(t *testing.T) {
 	}
 	if strings.Contains(log(), " up ") {
 		t.Fatal("started containers without app checkout")
+	}
+}
+
+func TestLocalWatchtowerCredentialsAreKept(t *testing.T) {
+	root := t.TempDir()
+	if err := prepareWatchtowerToken(root); err != nil {
+		t.Fatal(err)
+	}
+	key := filepath.Join(root, ".local", "watchtower-auth", "eligibility.token")
+	before, err := os.ReadFile(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := prepareWatchtowerToken(root); err != nil {
+		t.Fatal(err)
+	}
+	after, err := os.ReadFile(key)
+	if err != nil || string(after) != string(before) {
+		t.Fatal("local identity changed", err)
+	}
+	info, err := os.Stat(key)
+	if err != nil || info.Mode().Perm() != 0600 {
+		t.Fatal("local identity file permissions", err)
 	}
 }
