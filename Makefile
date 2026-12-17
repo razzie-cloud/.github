@@ -44,11 +44,11 @@ local-up:
 	go run scripts/local-up.go
 
 local-auth:
-	go -C database-broker run ./scripts/prepare-dev-auth.go --policy "$(CURDIR)/dev/broker-clients.yml" --directory "$(CURDIR)/.local/broker-auth" --deployment-id razzie-cloud-development
+	go -C services/database-broker run ./scripts/prepare-dev-auth.go --policy "$(CURDIR)/dev/broker-clients.yml" --directory "$(CURDIR)/.local/broker-auth" --deployment-id razzie-cloud-development
 
 .PHONY: test-localization
 test-localization:
 	python3 scripts/test-localization.py
 	python3 scripts/check-localization.py
-	@for app in access-gateway files notes chess sudoku gomoku planner collections watchtower; do go -C "$$app" test ./internal/web || exit; done
-	@for app in landing devtools; do go -C "$$app" test ./internal/locale || exit; done
+	@for app in access-gateway files notes chess sudoku gomoku planner collections watchtower; do go -C "services/$$app" test ./internal/web || exit; done
+	@for app in landing devtools; do go -C "services/$$app" test ./internal/locale || exit; done

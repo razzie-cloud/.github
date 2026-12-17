@@ -85,11 +85,11 @@ func localUp(root string) error {
 			return errors.New("submodule initialization failed; check GitHub SSH access and that the pinned commits are published")
 		}
 	}
-	if _, err := os.Stat(filepath.Join(root, "collections", "go.mod")); err != nil {
-		return errors.New("Collections checkout is incomplete: run git submodule update --init --recursive -- collections before retrying make local-up")
+	if _, err := os.Stat(filepath.Join(root, "services", "collections", "go.mod")); err != nil {
+		return errors.New("Collections checkout is incomplete: run git submodule update --init --recursive -- services/collections before retrying make local-up")
 	}
-	if _, err := os.Stat(filepath.Join(root, "watchtower", "go.mod")); err != nil {
-		return errors.New("Watchtower checkout is incomplete: run git submodule update --init --recursive -- watchtower before retrying make local-up")
+	if _, err := os.Stat(filepath.Join(root, "services", "watchtower", "go.mod")); err != nil {
+		return errors.New("Watchtower checkout is incomplete: run git submodule update --init --recursive -- services/watchtower before retrying make local-up")
 	}
 	created, err := prepareLocalEnv(root)
 	if err != nil {
@@ -105,7 +105,7 @@ func localUp(root string) error {
 		return errors.New("Compose configuration is invalid; correct the reported settings in .env and retry (existing database passwords are never rotated)")
 	}
 	fmt.Println("Preparing development broker credentials for all current apps…")
-	if err := run("go", "-C", filepath.Join(root, "database-broker"), "run", "./scripts/prepare-dev-auth.go",
+	if err := run("go", "-C", filepath.Join(root, "services", "database-broker"), "run", "./scripts/prepare-dev-auth.go",
 		"--policy", filepath.Join(root, "dev", "broker-clients.yml"),
 		"--directory", filepath.Join(root, ".local", "broker-auth"),
 		"--deployment-id", "razzie-cloud-development"); err != nil {

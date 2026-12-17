@@ -4,7 +4,7 @@ set -euo pipefail
 source_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 fixture_root="$(mktemp -d)"
 trap 'rm -rf -- "$fixture_root"' EXIT
-mkdir -p "$fixture_root"/{scripts,infra,bin,database-broker,access-gateway,files,notes,landing,chess,sudoku,gomoku,planner,devtools,collections,watchtower}
+mkdir -p "$fixture_root"/{scripts,infra,bin} "$fixture_root/services"/{database-broker,access-gateway,files,notes,landing,chess,sudoku,gomoku,planner,devtools,collections,watchtower}
 cp "$source_root/scripts/update-image-tags.sh" "$fixture_root/scripts/"
 cat > "$fixture_root/infra/.env.example" <<'ENV'
 DOMAIN=example.test

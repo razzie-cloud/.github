@@ -42,7 +42,7 @@ services:
     image: razcloud-landing:dev
     build:
       <<: *air-build
-      context: ./landing
+      context: ./services/landing
     environment:
       DOMAIN: localhost
       SCHEME: http
@@ -51,9 +51,9 @@ services:
       ACCESS_GATEWAY_URL: http://access-gateway:8080
       APPS_CONFIG_FILE: /etc/landing/apps.json
     volumes:
-      - ./landing:/src:ro
+      - ./services/landing:/src:ro
       - landing_go_build:/tmp/go-build
-      - ${LANDING_APPS_FILE:-./landing/apps.example.json}:/etc/landing/apps.json:ro
+      - ${LANDING_APPS_FILE:-./services/landing/apps.example.json}:/etc/landing/apps.json:ro
     networks:
       - web
     depends_on:
@@ -104,7 +104,7 @@ services:
 
   nats-init:
     build: &broker-build
-      context: ./database-broker
+      context: ./services/database-broker
       dockerfile: Dockerfile.dev
       network: host
     entrypoint: ["go", "run", "./cmd/database-broker"]
@@ -113,7 +113,7 @@ services:
     healthcheck:
       disable: true
     volumes:
-      - ./database-broker:/src:ro
+      - ./services/database-broker:/src:ro
       - broker_go_build:/tmp/go-build
       - .:/workspace:ro
       - nats_identity:/identity
@@ -139,7 +139,7 @@ services:
     <<: *air
     image: razcloud-database-broker:dev
     volumes:
-      - ./database-broker:/src:ro
+      - ./services/database-broker:/src:ro
       - broker_go_build:/tmp/go-build
       - ./dev/broker-clients.yml:/run/configs/broker_policy.yml:ro
       - ./.local/broker-auth/master:/run/secrets/broker_master:ro
@@ -175,11 +175,11 @@ services:
     <<: *air
     image: razcloud-access-gateway:dev
     build:
-      context: ./access-gateway
+      context: ./services/access-gateway
       dockerfile: Dockerfile.dev
       network: host
     volumes:
-      - ./access-gateway:/src:ro
+      - ./services/access-gateway:/src:ro
       - gateway_go_build:/tmp/go-build
       - ./.local/broker-auth/access_gateway.token:/run/secrets/broker_token:ro
     environment:
@@ -279,10 +279,10 @@ services:
     image: razcloud-files:dev
     build:
       <<: *air-build
-      context: ./files
+      context: ./services/files
       network: host
     volumes:
-      - ./files:/src:ro
+      - ./services/files:/src:ro
       - files_go_build:/tmp/go-build
       - ./.local/broker-auth/files.token:/run/secrets/broker_token:ro
     environment:
@@ -337,10 +337,10 @@ services:
     image: razcloud-notes:dev
     build:
       <<: *air-build
-      context: ./notes
+      context: ./services/notes
       network: host
     volumes:
-      - ./notes:/src:ro
+      - ./services/notes:/src:ro
       - notes_go_build:/tmp/go-build
       - ./.local/broker-auth/notes.token:/run/secrets/broker_token:ro
     environment:
@@ -398,10 +398,10 @@ services:
     image: razcloud-chess:dev
     build:
       <<: *air-build
-      context: ./chess
+      context: ./services/chess
       network: host
     volumes:
-      - ./chess:/src:ro
+      - ./services/chess:/src:ro
       - chess_go_build:/tmp/go-build
       - type: bind
         source: ./.local/broker-auth/chess.token
@@ -464,10 +464,10 @@ services:
     image: razcloud-gomoku:dev
     build:
       <<: *air-build
-      context: ./gomoku
+      context: ./services/gomoku
       network: host
     volumes:
-      - ./gomoku:/src:ro
+      - ./services/gomoku:/src:ro
       - gomoku_go_build:/tmp/go-build
       - type: bind
         source: ./.local/broker-auth/gomoku.token
@@ -495,7 +495,7 @@ services:
 
   chess-bot:
     build:
-      context: ./chess
+      context: ./services/chess
       dockerfile: Dockerfile.bot
     image: razcloud-chess-bot:local
     environment:
@@ -528,10 +528,10 @@ services:
     image: razcloud-sudoku:dev
     build:
       <<: *air-build
-      context: ./sudoku
+      context: ./services/sudoku
       network: host
     volumes:
-      - ./sudoku:/src:ro
+      - ./services/sudoku:/src:ro
       - sudoku_go_build:/tmp/go-build
       - type: bind
         source: ./.local/broker-auth/sudoku.token
@@ -572,10 +572,10 @@ services:
     image: razcloud-planner:dev
     build:
       <<: *air-build
-      context: ./planner
+      context: ./services/planner
       network: host
     volumes:
-      - ./planner:/src:ro
+      - ./services/planner:/src:ro
       - planner_go_build:/tmp/go-build
       - type: bind
         source: ./.local/broker-auth/planner.token
@@ -616,10 +616,10 @@ services:
     image: razcloud-collections:dev
     build:
       <<: *air-build
-      context: ./collections
+      context: ./services/collections
       network: host
     volumes:
-      - ./collections:/src:ro
+      - ./services/collections:/src:ro
       - collections_go_build:/tmp/go-build
       - type: bind
         source: ./.local/broker-auth/collections.token
@@ -662,10 +662,10 @@ services:
     image: razcloud-watchtower:dev
     build:
       <<: *air-build
-      context: ./watchtower
+      context: ./services/watchtower
       network: host
     volumes:
-      - ./watchtower:/src:ro
+      - ./services/watchtower:/src:ro
       - watchtower_go_build:/tmp/go-build
       - type: bind
         source: ./.local/broker-auth/watchtower.token
@@ -708,10 +708,10 @@ services:
     image: razcloud-devtools:dev
     build:
       <<: *air-build
-      context: ./devtools
+      context: ./services/devtools
       network: host
     volumes:
-      - ./devtools:/src:ro
+      - ./services/devtools:/src:ro
       - devtools_go_build:/tmp/go-build
     environment:
       ACCESS_GATEWAY_URL: http://access-gateway:8080
@@ -728,7 +728,7 @@ services:
   s3-demo:
     profiles: [storage-demo]
     build:
-      context: ./files
+      context: ./services/files
       dockerfile: Dockerfile.dev-s3
       network: host
     environment:

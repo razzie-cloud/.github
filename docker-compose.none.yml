@@ -3,7 +3,7 @@
 services:
   database-broker:
     volumes: !override
-      - ./database-broker:/src:ro
+      - ./services/database-broker:/src:ro
       - broker_go_build:/tmp/go-build
       - nats_identity:/run/nats:ro
     environment:
@@ -13,57 +13,57 @@ services:
       AUTH_KEY_FILES: ""
   access-gateway:
     volumes: !override
-      - ./access-gateway:/src:ro
+      - ./services/access-gateway:/src:ro
       - gateway_go_build:/tmp/go-build
     environment:
       BROKER_TOKEN_FILE: ""
   files:
     volumes: !override
-      - ./files:/src:ro
+      - ./services/files:/src:ro
       - files_go_build:/tmp/go-build
     environment:
       BROKER_TOKEN_FILE: ""
   notes:
     volumes: !override
-      - ./notes:/src:ro
+      - ./services/notes:/src:ro
       - notes_go_build:/tmp/go-build
     environment:
       BROKER_TOKEN_FILE: ""
   chess:
     volumes: !override
-      - ./chess:/src:ro
+      - ./services/chess:/src:ro
       - chess_go_build:/tmp/go-build
     environment:
       BROKER_TOKEN_FILE: ""
   sudoku:
     volumes: !override
-      - ./sudoku:/src:ro
+      - ./services/sudoku:/src:ro
       - sudoku_go_build:/tmp/go-build
     environment:
       BROKER_TOKEN_FILE: ""
 
   gomoku:
     volumes: !override
-      - ./gomoku:/src:ro
+      - ./services/gomoku:/src:ro
       - gomoku_go_build:/tmp/go-build
     environment:
       BROKER_TOKEN_FILE: ""
 
   planner:
     volumes: !override
-      - ./planner:/src:ro
+      - ./services/planner:/src:ro
       - planner_go_build:/tmp/go-build
     environment:
       BROKER_TOKEN_FILE: ""
   collections:
     volumes: !override
-      - ./collections:/src:ro
+      - ./services/collections:/src:ro
       - collections_go_build:/tmp/go-build
     environment:
       BROKER_TOKEN_FILE: ""
   watchtower:
     volumes: !override
-      - ./watchtower:/src:ro
+      - ./services/watchtower:/src:ro
       - watchtower_go_build:/tmp/go-build
     environment:
       BROKER_TOKEN_FILE: ""

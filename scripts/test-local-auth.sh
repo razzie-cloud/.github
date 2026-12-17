@@ -5,7 +5,7 @@ project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 fixture_root="$(mktemp -d)"
 trap 'rm -rf -- "$fixture_root"' EXIT
 prepare() {
-  go -C "$project_root/database-broker" run ./scripts/prepare-dev-auth.go \
+  go -C "$project_root/services/database-broker" run ./scripts/prepare-dev-auth.go \
     --policy "$project_root/dev/broker-clients.yml" \
     --directory "$fixture_root/auth" --deployment-id razzie-cloud-development > /dev/null
 }

@@ -6,20 +6,22 @@ A self-hosted platform with shared passkey sign-in, database provisioning, and a
 S3 file manager. This parent repository brings the services together for local
 use and tracks their independent repositories as Git submodules.
 
+Service checkouts live under `services/`; deployment infrastructure stays in `infra/`.
+
 | Repository | What it does |
 | --- | --- |
-| [access-gateway](access-gateway/README.md) | Passkey accounts, device enrollment, user management, and shared sign-in for protected apps |
-| [database-broker](database-broker/README.md) | Provisions per-service PostgreSQL databases, Valkey databases, and NATS JetStream accounts |
-| [files](files/README.md) | Browse, upload, and share S3 files, with optional rclone encryption |
-| [notes](notes/README.md) | Markdown notes with user-managed S3 connections, optional rclone encryption, and search |
-| [chess](chess/README.md) | Private guest/bot matches, permanent Sessions/Archive history and curated mate puzzles |
-| [gomoku](gomoku/README.md) | Freestyle games with guests or Rapfi, custom boards, undo, history and tactical puzzles |
-| [sudoku](sudoku/README.md) | Five random-game difficulties, saved attempts, and numbered puzzle collections |
-| [planner](planner/README.md) | Private manual ticket boards, reusable types, Markdown cards and color swatches |
-| [collections](collections/README.md) | Private typed collections, records, saved tables and CSV/JSON transfer |
-| [watchtower](watchtower/README.md) | Manual public JSON observations, change tracking and private inbox notifications |
-| [devtools](devtools/README.md) | Private browser developer tools with bounded DNS lookups |
-| [landing](landing/README.md) | Public landing page and authenticated Home with personal welcome and app links |
+| [access-gateway](services/access-gateway/README.md) | Passkey accounts, device enrollment, user management, and shared sign-in for protected apps |
+| [database-broker](services/database-broker/README.md) | Provisions per-service PostgreSQL databases, Valkey databases, and NATS JetStream accounts |
+| [files](services/files/README.md) | Browse, upload, and share S3 files, with optional rclone encryption |
+| [notes](services/notes/README.md) | Markdown notes with user-managed S3 connections, optional rclone encryption, and search |
+| [chess](services/chess/README.md) | Private guest/bot matches, permanent Sessions/Archive history and curated mate puzzles |
+| [gomoku](services/gomoku/README.md) | Freestyle games with guests or Rapfi, custom boards, undo, history and tactical puzzles |
+| [sudoku](services/sudoku/README.md) | Five random-game difficulties, saved attempts, and numbered puzzle collections |
+| [planner](services/planner/README.md) | Private manual ticket boards, reusable types, Markdown cards and color swatches |
+| [collections](services/collections/README.md) | Private typed collections, records, saved tables and CSV/JSON transfer |
+| [watchtower](services/watchtower/README.md) | Manual public JSON observations, change tracking and private inbox notifications |
+| [devtools](services/devtools/README.md) | Private browser developer tools with bounded DNS lookups |
+| [landing](services/landing/README.md) | Public landing page and authenticated Home with personal welcome and app links |
 | [infra](infra/README.md) | Deploys the platform with Docker Swarm and Caddy; includes optional NixOS host configuration |
 
 Caddy checks app access with the gateway. Services ask the broker for a database
@@ -50,11 +52,11 @@ event with `docker compose logs access-gateway`, then follow the sign-in steps b
 See [local startup details](docs/development.md#run-the-complete-local-stack) for
 manual startup, troubleshooting and the helper's isolated checks.
 
-Chess is registered as the `chess/` submodule. Its intended remote and component
+Chess is registered as the `services/chess/` submodule. Its intended remote and component
 commits must be published before the parent pin can be cloned elsewhere, and its
 image must be published before deployment. The local stack builds the checked-out
-source. See the [Chess service reference](chess/docs/reference.md) and
-[verification record](chess/docs/verification.md). At production cutover, move
+source. See the [Chess service reference](services/chess/docs/reference.md) and
+[verification record](services/chess/docs/verification.md). At production cutover, move
 the old RazChess route to its own hostname before routing the core Chess service.
 See [Chess release preparation](infra/docs/operations.md#chess-cutover-and-rollback).
 
@@ -131,8 +133,8 @@ and Swarm maintenance are listed in [repository skills](AGENTS.md#repository-ski
 See the [brand assets](docs/brand/README.md) and
 [frontend design mockups](docs/frontend-mockups.md) for the visual identity.
 
-Planner implements the [reviewed board design](planner/docs/mockups/README.md)
-in its own [submodule](planner/README.md). Local Compose serves it at
+Planner implements the [reviewed board design](services/planner/docs/mockups/README.md)
+in its own [submodule](services/planner/README.md). Local Compose serves it at
 `http://planner.localhost:8080`; Swarm uses `PLANNER_IMAGE_TAG`. Component and infra
 commits and the image must be published before publishing parent pins or deploying.
 
@@ -140,17 +142,17 @@ Notes is available at `http://notes.localhost:8080` in local Compose and
 `https://notes.<DOMAIN>` in Swarm. Start the local `storage-demo` profile with
 `S3_DEV_PASSWORD` set, then add connections and optionally encrypted notebooks in
 Notes’ Storage page, just as in Files. See the
-[Notes service guide](notes/README.md) for conditional saves, search, and recovery.
+[Notes service guide](services/notes/README.md) for conditional saves, search, and recovery.
 
 Signed-in Home is served at `home.razzie.cloud` (`home.localhost:8080` locally).
 Direct sign-in redirects there; device and session management remains in Access
 Gateway. App-initiated sign-in returns to the requested app. Both Home and the
 public apex use the landing image and configured app list.
 
-Gomoku is registered as the `gomoku/` submodule using
+Gomoku is registered as the `services/gomoku/` submodule using
 `https://github.com/razzie-cloud/gomoku.git`. Its component commit must be pushed
 before publishing the parent pin so fresh clones can recover it; see
-[the publication handoff](gomoku/docs/release.md).
+[the publication handoff](services/gomoku/docs/release.md).
 
 Collections and Watchtower are registered as independent Git submodules with
 Compose/Swarm integration. `make local-up` initializes their pinned commits and
@@ -158,7 +160,7 @@ prepares their broker tokens. Publish compatible images before deployment.
 
 ## Watchtower
 
-[Watchtower](watchtower/README.md) extracts public JSON values, compares manual
+[Watchtower](services/watchtower/README.md) extracts public JSON values, compares manual
 observations and sends private inbox notifications. Use the Utilities card or
 `watchtower.localhost` on the local port. Scheduling requires a reviewed private
 Gateway eligibility contract before background work can be enabled.

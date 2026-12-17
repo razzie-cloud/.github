@@ -16,20 +16,20 @@ Preserve the supplied image and its aspect ratio when displaying it.
 Exact copies of `razzie-cloud-logo-small.png` are kept at these paths in the parent checkout
 (Gateway, Files and Notes retain the local filename `razzie-cloud-logo.png`):
 
-- `access-gateway/internal/web/static/razzie-cloud-logo.png`
-- `files/internal/web/static/razzie-cloud-logo.png`
-- `notes/docs/mockups/assets/razzie-cloud-logo.png` (static mockups)
-- `planner/docs/mockups/assets/razzie-cloud-logo.png` (static mockups)
-- `devtools/docs/mockups/assets/razzie-cloud-logo.png` (static mockups)
-- `devtools/internal/web/static/razzie-cloud-logo.png`
-- `planner/internal/web/static/razzie-cloud-logo.png`
-- `notes/internal/web/static/razzie-cloud-logo.png`
-- `chess/internal/web/static/razzie-cloud-logo.png`
-- `sudoku/internal/web/static/razzie-cloud-logo.png`
-- `landing/assets/razzie-cloud-logo-small.png`
+- `services/access-gateway/internal/web/static/razzie-cloud-logo.png`
+- `services/files/internal/web/static/razzie-cloud-logo.png`
+- `services/notes/docs/mockups/assets/razzie-cloud-logo.png` (static mockups)
+- `services/planner/docs/mockups/assets/razzie-cloud-logo.png` (static mockups)
+- `services/devtools/docs/mockups/assets/razzie-cloud-logo.png` (static mockups)
+- `services/devtools/internal/web/static/razzie-cloud-logo.png`
+- `services/planner/internal/web/static/razzie-cloud-logo.png`
+- `services/notes/internal/web/static/razzie-cloud-logo.png`
+- `services/chess/internal/web/static/razzie-cloud-logo.png`
+- `services/sudoku/internal/web/static/razzie-cloud-logo.png`
+- `services/landing/assets/razzie-cloud-logo-small.png`
 
 Landing also keeps an exact copy of the full-size artwork at
-`landing/assets/razzie-cloud-logo.png` for its central logo and social preview.
+`services/landing/assets/razzie-cloud-logo.png` for its central logo and social preview.
 Each directory listed above also keeps an exact copy of
 `razzie-cloud-logo-favicon.png`; all production and mockup favicon links use it.
 Existing logo boxes use `object-fit: contain` to preserve the artwork's aspect
@@ -79,7 +79,7 @@ the bold username linking to Access Gateway's public account page, then a green
 have no role badge. Keep the shield and username visible on mobile; truncate
 long usernames within the available space rather than widening the page.
 Use the shared spacing, sizes, colors and focus treatment from
-[`account-header.css`](../../access-gateway/internal/web/static/account-header.css).
+[`account-header.css`](../../services/access-gateway/internal/web/static/account-header.css).
 The Files/Notes/Chess/Sudoku/Landing and Planner runtime/mockup copies must remain identical. Use the existing local SVG, PicoCSS
 and escaped Go templates; keep each independently deployable service's assets local.
 

@@ -26,6 +26,6 @@ require (
 	golang.org/x/text v0.43.0 // indirect
 )
 
-replace github.com/razzie-cloud/watchtower => ../../watchtower
+replace github.com/razzie-cloud/watchtower => ../../services/watchtower
 
-replace github.com/razzie-cloud/collections => ../../collections
+replace github.com/razzie-cloud/collections => ../../services/collections

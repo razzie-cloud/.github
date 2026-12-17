@@ -17,10 +17,10 @@ Read the selected example's current guide/source; borrow conventions selectively
 
 | App needs | Starting example |
 | --- | --- |
-| Protected embedded UI, owner-scoped PostgreSQL settings and S3 | `files/` |
-| Markdown, conditional S3 edits, derived search or background work | `notes/` |
-| Small public page with runtime links and embedded assets | `landing/` |
-| Internal provisioning API | `database-broker/` |
+| Protected embedded UI, owner-scoped PostgreSQL settings and S3 | `services/files/` |
+| Markdown, conditional S3 edits, derived search or background work | `services/notes/` |
+| Small public page with runtime links and embedded assets | `services/landing/` |
+| Internal provisioning API | `services/database-broker/` |
 
 A new app does not need S3, crypt, River, WebAuthn, Redis or sharing because an
 example has them. Gateway owns accounts/SSO; consuming apps verify its signed UUID rather than

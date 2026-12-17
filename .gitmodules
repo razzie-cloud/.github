@@ -1,39 +1,39 @@
 [submodule "access-gateway"]
-	path = access-gateway
+	path = services/access-gateway
 	url = https://github.com/razzie-cloud/access-gateway.git
 [submodule "database-broker"]
-	path = database-broker
+	path = services/database-broker
 	url = https://github.com/razzie-cloud/database-broker.git
 [submodule "infra"]
 	path = infra
 	url = https://github.com/razzie-cloud/infra.git
 [submodule "files"]
-	path = files
+	path = services/files
 	url = https://github.com/razzie-cloud/files.git
 [submodule "notes"]
-	path = notes
+	path = services/notes
 	url = https://github.com/razzie-cloud/notes.git
 [submodule "landing"]
-	path = landing
+	path = services/landing
 	url = https://github.com/razzie-cloud/landing.git
 [submodule "chess"]
-	path = chess
+	path = services/chess
 	url = https://github.com/razzie-cloud/chess.git
 [submodule "sudoku"]
-	path = sudoku
+	path = services/sudoku
 	url = https://github.com/razzie-cloud/sudoku.git
 [submodule "planner"]
-	path = planner
+	path = services/planner
 	url = https://github.com/razzie-cloud/planner.git
 [submodule "devtools"]
-	path = devtools
+	path = services/devtools
 	url = https://github.com/razzie-cloud/devtools.git
 [submodule "gomoku"]
-	path = gomoku
+	path = services/gomoku
 	url = https://github.com/razzie-cloud/gomoku.git
 [submodule "collections"]
-	path = collections
+	path = services/collections
 	url = https://github.com/razzie-cloud/collections.git
 [submodule "watchtower"]
-	path = watchtower
+	path = services/watchtower
 	url = https://github.com/razzie-cloud/watchtower.git

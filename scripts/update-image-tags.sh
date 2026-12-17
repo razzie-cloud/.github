@@ -67,12 +67,12 @@ latest_caddy_tag() {
 
 # Resolve every service before fetching or changing the environment file.
 for service in "${services[@]}"; do
-  tags+=("$(latest_tag "$project_root/$service")")
+  tags+=("$(latest_tag "$project_root/services/$service")")
 done
 caddy_tag="$(latest_caddy_tag)"
 caddy_image="ghcr.io/$caddy_repo:$caddy_tag"
 for index in "${!services[@]}"; do
-  git -C "$project_root/${services[index]}" fetch --no-recurse-submodules \
+  git -C "$project_root/services/${services[index]}" fetch --no-recurse-submodules \
     origin tag "${tags[index]}"
 done
 git -C "$project_root/infra" fetch --no-recurse-submodules origin tag "caddy-$caddy_tag"

@@ -81,8 +81,8 @@ source remain authoritative for service-specific details.
 
 ## Repository boundaries and Git workflow
 
-- This is the Razzie Cloud parent repository. `access-gateway/`, `database-broker/`, `files/`,
-  `notes/`, `chess/`, `gomoku/`, `sudoku/`, `planner/`, `collections/`, `watchtower/`, `devtools/`, `landing/`, and `infra/` are Git submodules with separate histories and GitHub remotes
+- This is the Razzie Cloud parent repository. `services/access-gateway/`, `services/database-broker/`, `services/files/`,
+  `services/notes/`, `services/chess/`, `services/gomoku/`, `services/sudoku/`, `services/planner/`, `services/collections/`, `services/watchtower/`, `services/devtools/`, `services/landing/`, and `infra/` are Git submodules with separate histories and GitHub remotes
   under `razzie-cloud`. Use standard `git submodule` commands.
 - Keep root documentation and coordination files in the parent. Change service
   code and deployment files in their owning submodule. Do not copy child source
@@ -107,8 +107,8 @@ source remain authoritative for service-specific details.
 ### devtools
 
 - Independent `github.com/razzie-cloud/devtools` Go module. Read its
-  [guide](devtools/AGENTS.md), [design](devtools/docs/design.md) and
-  [verification record](devtools/docs/verification.md).
+  [guide](services/devtools/AGENTS.md), [design](services/devtools/docs/design.md) and
+  [verification record](services/devtools/docs/verification.md).
 - Embedded PicoCSS/HTMX provides 25 private developer tools in seven categories.
   Nondns operations
   execute in the browser. Inputs/results are discarded on tool navigation;
@@ -119,12 +119,12 @@ source remain authoritative for service-specific details.
   JSON DoH endpoint, strict limits and no sensitive logs. Probes are private.
 - Compose uses `devtools.localhost` with Air; Swarm uses two stateless replicas
   and `DEVTOOLS_IMAGE_TAG`. Publish component commits/images before parent pins
-  or deployment. Run build/vet/full/race/browser/image checks in devtools/.
+  or deployment. Run build/vet/full/race/browser/image checks in services/devtools/.
 
 ### watchtower
 
 - Independent Go submodule `github.com/razzie-cloud/watchtower`. Read
-  `watchtower/AGENTS.md` and `watchtower/README.md`.
+  `services/watchtower/AGENTS.md` and `services/watchtower/README.md`.
   Image publication and deployment remain separate steps.
 - Signed-in manual JSON checks, immutable definitions, independent baselines,
   run history and inbox items use scoped PostgreSQL. Local startup prepares
@@ -159,9 +159,9 @@ source remain authoritative for service-specific details.
 
 ### planner
 
-- Independent `github.com/razzie-cloud/planner` Go module, registered as `planner/`
+- Independent `github.com/razzie-cloud/planner` Go module, registered as `services/planner/`
   with origin `git@github.com:razzie-cloud/planner.git`. Read its `AGENTS.md`,
-  [service reference](planner/docs/reference.md) and [verification record](planner/docs/verification.md).
+  [service reference](services/planner/docs/reference.md) and [verification record](services/planner/docs/verification.md).
 - Signed Gateway UUIDs scope PostgreSQL types, boards and cards. Board types are
   immutable creation templates; each new board copies named columns with stable
   UUIDs. One locked JSONB board document and revision serialize card/column moves,
@@ -187,7 +187,7 @@ source remain authoritative for service-specific details.
   bootstrap registration, and Redis-backed sessions. `internal/web/` embeds the
   browser UI directly into the binary; there is no frontend build pipeline.
   Frontend work must use HTMX + PicoCSS, served from embedded local assets.
-  See `access-gateway/AGENTS.md` for enrollment and authorization invariants.
+  See `services/access-gateway/AGENTS.md` for enrollment and authorization invariants.
 - `internal/db/` embeds Goose SQL migrations from `migrations/`; they run during
   server initialization. Add new migration files for schema changes instead of
   rewriting migrations that may already have run.
@@ -261,12 +261,12 @@ source remain authoritative for service-specific details.
   WATCH/MULTI/EXEC, excludes the metadata database, and denies pub/sub commands
   and channels for every provisioned user. Retain its reservations and ownership
   registry indefinitely. With `aclfile` configured, save ACLs before publishing
-  credentials; keep the ACL file with RDB/AOF backups. See `database-broker/AGENTS.md`.
+  credentials; keep the ACL file with RDB/AOF backups. See `services/database-broker/AGENTS.md`.
 
 ### files
 
 - Go module `github.com/razzie-cloud/files`; entry point `cmd/files/main.go`.
-  Read `files/AGENTS.md` for invariants and verification commands.
+  Read `services/files/AGENTS.md` for invariants and verification commands.
 - Named per-user web directories map directly to S3 buckets/prefixes. Embedded
   rclone S3 and optional crypt APIs handle storage; there is no rclone subprocess,
   local sync, RC API, or custom encryption. UI assets use embedded HTMX/PicoCSS.
@@ -298,7 +298,7 @@ source remain authoritative for service-specific details.
   HMAC tickets. Media requests preserve guarded storage and byte ranges. Local
   embedded controller assets load the external SDK only on casting pages;
   hardware/CSP/CORS acceptance remains pending. See the
-  [Files Cast reference](files/docs/reference.md#google-cast).
+  [Files Cast reference](services/files/docs/reference.md#google-cast).
 - S3 clients use a guarded loopback egress proxy for connection-time destination
   checks. Private/HTTP endpoints require exact operator-managed exceptions.
 - PostgreSQL integration tests require a disposable loopback `TEST_DATABASE_URL`;
@@ -307,7 +307,7 @@ source remain authoritative for service-specific details.
 ### notes
 
 - Go module `github.com/razzie-cloud/notes`; entry `cmd/notes/main.go`.
-  Read `notes/AGENTS.md` and `notes/docs/architecture.md`.
+  Read `services/notes/AGENTS.md` and `services/notes/docs/architecture.md`.
 - Storage setup follows Files: personal or admin-managed shared S3 connections and bucket/prefix
   notebooks with optional rclone crypt. Notes owns its settings, credentials and
   recovery records; no Files database tables or saved connections are shared.
@@ -324,7 +324,7 @@ source remain authoritative for service-specific details.
   and physical S3 key, coordinating shared notebooks on that connection. Independent
   connections and external writers remain outside this protection. The physical
   revision migration requires stopping all Notes HTTP processes and River workers
-  and reloading compatibility-mode editors; see `notes/docs/architecture.md`.
+  and reloading compatibility-mode editors; see `services/notes/docs/architecture.md`.
 - River queues maintenance and indexing coordinate per-notebook scan/index work
   across replicas. Durable cursors, advisory locks and current S3 revalidation
   protect retries/duplicates. Only complete listings permit sweep; authoritative
@@ -362,11 +362,11 @@ source remain authoritative for service-specific details.
 
 ### chess
 
-- Independent Go module `github.com/razzie-cloud/chess`, registered as the `chess/`
+- Independent Go module `github.com/razzie-cloud/chess`, registered as the `services/chess/`
   submodule; entry `cmd/chess/main.go`. Remote/image publication remains pending.
-  Publish component commits before publishing parent pins. Read `chess/AGENTS.md`,
-  the [service reference](chess/docs/reference.md) and
-  [verification record](chess/docs/verification.md).
+  Publish component commits before publishing parent pins. Read `services/chess/AGENTS.md`,
+  the [service reference](services/chess/docs/reference.md) and
+  [verification record](services/chess/docs/verification.md).
 - Signed-in `chess` owns setup, Sessions/Archive, deletion and personal puzzles;
   `shared-chess` exposes only fragment-token guest exchange, guest play, viewing
   capabilities and static assets. Both proxy and app enforce the host boundary.
@@ -388,7 +388,7 @@ source remain authoritative for service-specific details.
   (eight accepted jobs by default, range 1–32). Production
   deploy creates/reuses
   the `chess_bot_token` Swarm secret for both services, and the worker companion
-  image follows `CHESS_IMAGE_TAG`. See `chess/docs/bots.md`.
+  image follows `CHESS_IMAGE_TAG`. See `services/chess/docs/bots.md`.
 - Rules use malbrecht/chess with strict UCI/FEN and bounded PGN input. ECO data is
   normalized locally and embedded; preserve deepest-prefix labels after leaving
   book. Puzzle proof runs only in `cmd/puzzleprep`; published solutions must cover
@@ -407,16 +407,16 @@ source remain authoritative for service-specific details.
   `infra/extra/razchess.yml` at `razchess.<DOMAIN>` with its existing Valkey data/grant.
   At cutover, deploy extras to move its old `chess.<DOMAIN>` route before core
   Chess takes that hostname, and prepare public-host DNS/TLS.
-- Run build/vet/unit/race checks inside `chess/`; database tests require disposable
+- Run build/vet/unit/race checks inside `services/chess/`; database tests require disposable
   loopback `TEST_DATABASE_URL`. See the service verification report for actual
   passes and remaining browser/live acceptance limits.
 
 ### gomoku
 
 - Independent Go submodule `github.com/razzie-cloud/gomoku`; read
-  `gomoku/AGENTS.md`, `gomoku/docs/reference.md` and `gomoku/docs/verification.md`.
-  Registered as `gomoku/` with origin `https://github.com/razzie-cloud/gomoku.git`.
-  Commit/image publication remains pending. See `gomoku/docs/release.md`.
+  `services/gomoku/AGENTS.md`, `services/gomoku/docs/reference.md` and `services/gomoku/docs/verification.md`.
+  Registered as `services/gomoku/` with origin `https://github.com/razzie-cloud/gomoku.git`.
+  Commit/image publication remains pending. See `services/gomoku/docs/release.md`.
 - Freestyle 9/13/15/19 boards, explicit custom setups, public human guest/view
   capabilities, bounded Rapfi at five levels, approved human undo/immediate bot
   undo, durable Sessions/Archive and 18 verified four-to-six-move tactical puzzles. PostgreSQL
@@ -425,14 +425,14 @@ source remain authoritative for service-specific details.
   routes/assets. Compose prepares its scoped `postgres/gomoku` broker token.
   Swarm uses GOMOKU_IMAGE_TAG, two replicas and per-replica 1.25 CPU / 512 MiB.
   Pinned Rapfi, matching weights and corresponding source ship in both images.
-- Run build/vet/full/race checks in gomoku/. Disposable loopback TEST_DATABASE_URL,
+- Run build/vet/full/race checks in services/gomoku/. Disposable loopback TEST_DATABASE_URL,
   CHROMIUM_EXECUTABLE_PATH and TEST_RAPFI_PATH enable database/browser/engine tests.
 
 ### sudoku
 
-- Independent `github.com/razzie-cloud/sudoku` Go module, registered as the `sudoku/`
+- Independent `github.com/razzie-cloud/sudoku` Go module, registered as the `services/sudoku/`
   submodule, with entry point
-  `cmd/sudoku/main.go`. Read `sudoku/AGENTS.md` and its design document.
+  `cmd/sudoku/main.go`. Read `services/sudoku/AGENTS.md` and its design document.
   Publish its repository and component commit before publishing the parent pin.
 - Signed-in Sudoku has New game, Sessions, Archive and Puzzles in the Chess
   layout. The generator proves uniqueness and rates five technique levels.
@@ -446,14 +446,14 @@ source remain authoritative for service-specific details.
   `sudoku.localhost`. Swarm runs two replicas with a scoped `postgres/sudoku`
   broker grant. The app verifies signed Gateway identity and needs
   PostgreSQL for private readiness.
-- Run build, vet, tests and race checks inside `sudoku/`. Set a disposable
+- Run build, vet, tests and race checks inside `services/sudoku/`. Set a disposable
   loopback `TEST_DATABASE_URL` and Chromium path for persistence and browser
   coverage.
 
 ### landing
 
 - Independent `github.com/razzie-cloud/landing` Go module and homepage image.
-  Read `landing/AGENTS.md`. A Go HTTP service embeds its assets
+  Read `services/landing/AGENTS.md`. A Go HTTP service embeds its assets
   and pre-renders public HTML in memory at startup. PAGE_MODE=both serves the
   public apex and authenticated home.<DOMAIN> by original Host on one listener,
   rejecting other hosts except for private probes, without URI rewriting.
@@ -473,7 +473,7 @@ source remain authoritative for service-specific details.
   shared cloud-home link; the separate service-name link opens the app.
   Gateway sets LANDING_ORIGIN to the public landing and uses HOME_ORIGIN for
   signed-in logo links; account-state swaps restore the public link on sign-out.
-- Run build/vet/race tests in `landing/`. Images and commits must be published
+- Run build/vet/race tests in `services/landing/`. Images and commits must be published
   before deploying parent pins or selecting image tags.
 
 ### infra
@@ -483,7 +483,7 @@ source remain authoritative for service-specific details.
   Caddy Docker Proxy, Chess, Sudoku, a public landing page at `razzie.cloud`, and a whoami demo.
   Swarm's `DOMAIN` setting defaults to `razzie.cloud` and controls public hostnames,
   auth origins, and landing-page links and metadata.
-  `landing/` is an independent submodule that packages the static page in `ghcr.io/razzie-cloud/landing`;
+  `services/landing/` is an independent submodule that packages the static page in `ghcr.io/razzie-cloud/landing`;
   build/publish it before selecting `LANDING_IMAGE_TAG` in infra's environment.
   The `internal` overlay carries database traffic; `web` carries ingress traffic. Caddy uses service
   deployment labels and publishes ports 80/443 in host mode to preserve visitor
@@ -532,7 +532,7 @@ source remain authoritative for service-specific details.
   Alternatively set disposable loopback `TEST_DATABASE_URL`, `TEST_DRAGONFLY_URL`,
   and `TEST_VALKEY_URL` for native backends. PostgreSQL tests create/drop databases
   and roles; Dragonfly requires an empty broker registry and cleans up metadata,
-  reservations, and ACL users. See `database-broker/AGENTS.md`.
+  reservations, and ACL users. See `services/database-broker/AGENTS.md`.
   Valkey tests require an empty dedicated server with only the default admin and
   clean up all test data/users; its container fallback uses Valkey 9.1.0.
 - Each service has its own Dockerfile and Compose file. The gateway/broker stacks both
@@ -547,9 +547,9 @@ source remain authoritative for service-specific details.
   `http://files.localhost:8080`, Notes `http://notes.localhost:8080`, Chess
   `http://chess.localhost:8080`, guest/view links `http://shared-chess.localhost:8080`, Sudoku
   `http://sudoku.localhost:8080`, and Dozzle `http://logs.localhost:8080`.
-  `LOCAL_PORT` overrides the shared port. Compose builds `landing/` with
+  `LOCAL_PORT` overrides the shared port. Compose builds `services/landing/` with
   runtime domain/port settings and an optional app-list JSON mount. The main
-  stack includes the private chess bot worker; it uses `chess/Dockerfile.bot`,
+  stack includes the private chess bot worker; it uses `services/chess/Dockerfile.bot`,
   without Air or a source mount. Chess and the bot worker share `CHESS_BOT_TOKEN`.
   The main Compose file uses Air-based automatic recompilation in all eight
   first-party services. Each component owns
@@ -722,7 +722,7 @@ Reserve /forward_auth/admin for proxy-authorized apps such as Dozzle that do not
 verify gateway claims themselves. Strip/copy the token
 with other identity headers, exclude public shares/health, and never echo tokens.
 Keep the independent Files/Notes verifier copies and tests synchronized. The
-full protocol is in access-gateway/docs/reference.md#signed-proxy-identity.
+full protocol is in services/access-gateway/docs/reference.md#signed-proxy-identity.
 
 ## Scoped broker authentication
 

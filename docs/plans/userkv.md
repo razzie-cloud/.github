@@ -27,8 +27,8 @@ their existing owners.
 
 The current Gateway signs `v4.public` assertions with a one-minute lifetime,
 binding them to the destination app origin, method and URI. See
-`access-gateway/internal/app/assertions.go` and
-`files/internal/gatewayidentity/verifier.go`. An assertion for an app request
+`services/access-gateway/internal/app/assertions.go` and
+`services/files/internal/gatewayidentity/verifier.go`. An assertion for an app request
 cannot pass unchanged as authorization for a different `userkv` request under
 that contract.
 

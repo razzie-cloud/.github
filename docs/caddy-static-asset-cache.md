@@ -25,7 +25,7 @@ Choose the shared snippet that matches the service:
 
 | Service behavior | Snippet | Existing example |
 | --- | --- | --- |
-| First-party public assets with application-owned cache headers | `public_asset_proxy` | [Files labels](../docker-compose.yml), [Planner handler](../planner/internal/web/static.go) |
+| First-party public assets with application-owned cache headers | `public_asset_proxy` | [Files labels](../docker-compose.yml), [Planner handler](../services/planner/internal/web/static.go) |
 | Reviewed third-party public build files needing proxy-owned cache headers | `public_packaged_asset_proxy` | [Public extra stacks](../infra/extra/) |
 | Reviewed Dozzle build files requiring a current admin check on every request | `dozzle_asset_proxy`, after admin forward auth | [Dozzle labels](../infra/docker-stack.yml) |
 
@@ -36,9 +36,9 @@ before enabling the public proxy branch.
 
 ## 2. Implement the first-party asset handler
 
-Follow the existing [Planner routing](../planner/internal/app/app.go) and
-[static file handler](../planner/internal/web/static.go), or
-[Gateway's response-status wrapper](../access-gateway/internal/app/static.go)
+Follow the existing [Planner routing](../services/planner/internal/app/app.go) and
+[static file handler](../services/planner/internal/web/static.go), or
+[Gateway's response-status wrapper](../services/access-gateway/internal/app/static.go)
 when cache headers need to be applied after the file server selects a status.
 
 - Validate the request host first. Dispatch the asset prefix before signed

@@ -5,7 +5,7 @@ over historical design notes. Read only the affected service sections.
 
 ## Gateway
 
-Inspect `access-gateway/internal/app/ui.go`, `activity.go`, `security.go`,
+Inspect `services/access-gateway/internal/app/ui.go`, `activity.go`, `security.go`,
 `internal/web/static/app.js` and `internal/app/frontend_test.go`.
 
 Cover signed-out, bootstrap, enrollment, regular-user and administrator states
@@ -30,7 +30,7 @@ physical-device acceptance.
 
 ## Files
 
-Inspect `files/internal/app/frontend_test.go`, `templates_test.go`, `media.go`,
+Inspect `services/files/internal/app/frontend_test.go`, `templates_test.go`, `media.go`,
 `document.go`, `cast.go` and the `internal/web/static/` controllers.
 
 Cover empty/populated directories, writable/read-only settings, encrypted settings,
@@ -55,7 +55,7 @@ loading/CSP and distinguish stubs from receiver, codec, CORS and hardware checks
 
 ## Notes
 
-Inspect `notes/internal/app/frontend.go`, `frontend_test.go`,
+Inspect `services/notes/internal/app/frontend.go`, `frontend_test.go`,
 `frontend_integration_test.go`, templates and `static/app.js`.
 
 Cover storage first use, connection/notebook selection, read-only settings,
@@ -75,7 +75,7 @@ scope and admin APIs remain backend-enforced; do not broaden attachment URLs.
 
 ## Landing
 
-Inspect `landing/main.go`, `main_test.go`, `index.html`, `landing.css` and
+Inspect `services/landing/main.go`, `main_test.go`, `index.html`, `landing.css` and
 `apps.example.json`. Verify no-app and configured-card/navigation states,
 light/dark preference, narrow layouts and long labels. Public Sign in targets
 `home.<DOMAIN>` through gateway forward-auth; existing sessions reach Home without

@@ -28,7 +28,7 @@ in both stacks (private http://access-gateway:8080 is supported), fetch
 /.well-known/paseto-keys at startup and refresh expired key sets. Preserve
 one-minute assertions, request binding, issuer/audience and UUID/name equality.
 Never fall back to unsigned identity or expired keys after a fetch failure. See
-access-gateway/docs/reference.md#signed-proxy-identity for the contract. Add its
+services/access-gateway/docs/reference.md#signed-proxy-identity for the contract. Add its
 exact origin to the gateway allowlist in both stacks. Align `ORIGIN`, gateway
 origins, `LANDING_ORIGIN`, scheme and port with external browser URLs.
 

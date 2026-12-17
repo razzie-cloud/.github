@@ -4,7 +4,7 @@ The broker defaults to scoped bearer tokens. A client token grants only exact
 adapter/instance pairs in the current policy, including get-or-create for those
 pairs. It cannot enumerate instances. Policy removal or generation changes revoke
 a token after every broker replica converges; database credentials already issued
-need separate rotation. See the broker's [protocol and CLI](../database-broker/docs/authentication.md).
+need separate rotation. See the broker's [protocol and CLI](../services/database-broker/docs/authentication.md).
 
 ## Local Compose
 

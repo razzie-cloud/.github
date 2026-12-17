@@ -16,10 +16,10 @@ belong in the owning component's `docs/mockups/`; coordination belongs in parent
 
 | Example | Useful patterns |
 | --- | --- |
-| `files/docs/mockups/` | Navigation shell, cards, breadcrumbs, tables, contextual forms, public view |
-| `access-gateway/docs/mockups/` | Account activity, device disclosures, sign-in/enrollment panels |
-| `notes/docs/mockups/` | Library, editor, tags, first use, explicit save/conflict fixtures |
-| `landing/index.html`, `landing/landing.css` | Public homepage and app cards |
+| `services/files/docs/mockups/` | Navigation shell, cards, breadcrumbs, tables, contextual forms, public view |
+| `services/access-gateway/docs/mockups/` | Account activity, device disclosures, sign-in/enrollment panels |
+| `services/notes/docs/mockups/` | Library, editor, tags, first use, explicit save/conflict fixtures |
+| `services/landing/index.html`, `services/landing/landing.css` | Public homepage and app cards |
 
 Historical mockup documentation can predate the service. Confirm current
 capabilities in source and component guides before writing product claims.
@@ -81,7 +81,7 @@ Serve parent-linked previews over loopback HTTP:
 go run scripts/serve.go
 ```
 
-Open `/files/docs/mockups/index.html`, for example. `file://` prevents normal
+Open `/services/files/docs/mockups/index.html`, for example. `file://` prevents normal
 HTMX fixture loading. Choose an unused port if necessary. Self-contained Notes
 previews can also run from its repository. Stop the server afterward and keep
 real credentials out of fixtures.

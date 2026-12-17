@@ -20,12 +20,12 @@ request.
 
 | App | Embedded Hungarian catalog |
 | --- | --- |
-| Access Gateway | [hu.json](../../access-gateway/internal/web/locale/hu.json) |
-| Chess | [hu.json](../../chess/internal/web/locale/hu.json) |
-| Files | [hu.json](../../files/internal/web/locale/hu.json) and [browser.hu.json](../../files/internal/web/locale/browser.hu.json) |
-| Landing and Home | [hu.json](../../landing/internal/locale/hu.json) |
-| Notes | [hu.json](../../notes/internal/web/locale/hu.json) |
-| Sudoku | [hu.json](../../sudoku/internal/web/locale/hu.json) |
+| Access Gateway | [hu.json](../../services/access-gateway/internal/web/locale/hu.json) |
+| Chess | [hu.json](../../services/chess/internal/web/locale/hu.json) |
+| Files | [hu.json](../../services/files/internal/web/locale/hu.json) and [browser.hu.json](../../services/files/internal/web/locale/browser.hu.json) |
+| Landing and Home | [hu.json](../../services/landing/internal/locale/hu.json) |
+| Notes | [hu.json](../../services/notes/internal/web/locale/hu.json) |
+| Sudoku | [hu.json](../../services/sudoku/internal/web/locale/hu.json) |
 
 Each service embeds its own UTF-8 JSON catalog and loads it once. The English
 source message is both the lookup key and the fallback. Catalog edits ship

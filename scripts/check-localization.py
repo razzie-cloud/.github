@@ -8,7 +8,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-APPS = tuple(sorted(p.name for p in ROOT.iterdir() if
+APPS = tuple(sorted(p.name for p in (ROOT / "services").iterdir() if
                     (p / "internal/web/templates.html").is_file() or
                     (p / "go.mod").is_file() and (p / "index.html").is_file()))
 # Product/protocol names and example storage keys retain their source spelling.
@@ -101,10 +101,10 @@ def check_catalogs(name, messages):
 def check():
     catalogs = {}
     for app in APPS:
-        folder = ROOT / app / ("internal/locale" if (ROOT / app / "internal/locale").is_dir() else "internal/web/locale")
+        folder = ROOT / "services" / app / ("internal/locale" if (ROOT / "services" / app / "internal/locale").is_dir() else "internal/web/locale")
         messages = {p.stem: read_json(p) for p in folder.glob("*.json")}
         check_catalogs(app, messages)
-        browser_folder = ROOT / app / "internal/web/static"
+        browser_folder = ROOT / "services" / app / "internal/web/static"
         browser = {tag: read_json(browser_folder / f"{tag}.json")
                    for tag in {"en", *messages} if (browser_folder / f"{tag}.json").is_file()}
         if browser:
@@ -113,10 +113,10 @@ def check():
                 raise ValueError(f"{app}: browser catalogs missing for {sorted(missing)}")
             check_catalogs(f"{app}/browser", browser)
         catalogs[app] = messages
-    for name in ("landing/apps.example.json", "infra/landing-apps.json"):
+    for name in ("services/landing/apps.example.json", "infra/landing-apps.json"):
         check_cards(name, read_json(ROOT / name), catalogs["landing"].keys())
-    templates = [ROOT / "landing/index.html"]
-    templates.extend(ROOT / app / "internal/web/templates.html" for app in APPS if app != "landing")
+    templates = [ROOT / "services/landing/index.html"]
+    templates.extend(ROOT / "services" / app / "internal/web/templates.html" for app in APPS if app != "landing")
     for path in templates:
         parser = CopyCheck(str(path.relative_to(ROOT)))
         source = path.read_text()

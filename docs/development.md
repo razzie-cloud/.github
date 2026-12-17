@@ -46,7 +46,7 @@ The worker is also included with the `docker-compose.none.yml` broker-auth
 override and keeps its independent bot token in that mode. When upgrading the
 old Stockfish-only stack, stop old Chess processes before enabling engine
 selection and remove the obsolete Stockfish container after rollout; see the
-[upgrade notes](../chess/docs/bots.md#upgrade-from-the-stockfish-only-worker).
+[upgrade notes](../services/chess/docs/bots.md#upgrade-from-the-stockfish-only-worker).
 
 The engine process exits after each search. For the former Stockfish-only image,
 in a local idle sample on 27 November 2026, Docker reported about 7 MiB memory and 0.00% CPU across three
@@ -54,7 +54,7 @@ snapshots; cgroup CPU averaged 0.28% of one core over 13 seconds including healt
 checks. The worker process RSS was about 11 MiB; another 86 MiB was reclaimable
 container file cache. Values vary with recent work and cache pressure. The prior
 active saturation check peaked near 209 MiB. These are measurements, not memory
-reservations. See the [worker reference](../chess/docs/bots.md).
+reservations. See the [worker reference](../services/chess/docs/bots.md).
 
 ### Run the complete local stack
 
@@ -117,10 +117,10 @@ container loopback, and only the shared HTTP port is published on host loopback.
 Compose builds all nine first-party services with their `Dockerfile.dev` and
 tags them as `razcloud-<service>:dev`. Air automatically rebuilds and restarts
 each service when its source or embedded assets change. The separate chess bot
-worker builds from `chess/Dockerfile.bot`; rebuild it after worker source changes.
+worker builds from `services/chess/Dockerfile.bot`; rebuild it after worker source changes.
 
 The public homepage is at <http://localhost:8080>. Compose builds the independent
-`landing/` submodule. Its optional `LANDING_APPS_FILE` JSON mount defaults to the example containing Files, Notes, Chess, Sudoku, Planner and Dev Tools. Domain, scheme and `LOCAL_PORT` are rendered at container
+`services/landing/` submodule. Its optional `LANDING_APPS_FILE` JSON mount defaults to the example containing Files, Notes, Chess, Sudoku, Planner and Dev Tools. Domain, scheme and `LOCAL_PORT` are rendered at container
 startup. Recreate containers after port or external config changes; Air handles
 source and asset changes automatically. One landing service uses `PAGE_MODE=both`
 to serve the public apex and <http://home.localhost:8080> by Host on the same port.
@@ -286,7 +286,7 @@ supply the service's usual environment and dependencies. For example, Landing's
 standalone public mode needs no database:
 
 ```sh
-docker build -f landing/Dockerfile.dev -t razcloud-landing:dev ./landing
+docker build -f services/landing/Dockerfile.dev -t razcloud-landing:dev ./services/landing
 docker run --rm --init -p 127.0.0.1:8080:8080 \
   -v "$PWD/landing:/src:ro" -e DOMAIN=localhost -e SCHEME=http \
   -e PUBLIC_PORT=8080 razcloud-landing:dev
@@ -375,7 +375,7 @@ Saves use underlying S3 ETags, including encrypted notes, and retain conflicting
 drafts. Every Notes management path uses /forward_auth. Notes authorizes rebuild/status and
 shared-connection management internally from the verified signed admin role,
 following Files; notebook lookups remain owner-scoped. See
-[Notes configuration and recovery](../notes/README.md).
+[Notes configuration and recovery](../services/notes/README.md).
 
 Notes shares use `http://shared-notes.localhost:8080/s/<token>` (or `LOCAL_PORT`).
 The public host strips identity, allows only `/s/*` and `/static/*`, and remains
@@ -413,7 +413,7 @@ files in `nats_identity`. NATS runs on the private backend network.
 Files uses the `nats/files` instance for best-effort share cache invalidation.
 For a new consumer, grant the exact `nats` instance in `dev/broker-clients.yml`,
 rerun `make local-auth`, and fetch the JSON credentials for that instance.
-See the [broker's JetStream reference](../database-broker/docs/reference.md#nats-jetstream).
+See the [broker's JetStream reference](../services/database-broker/docs/reference.md#nats-jetstream).
 
 PostgreSQL, Valkey, NATS and Dozzle use named volumes, preserving accounts, files
 configuration, sessions, broker credentials, and log viewer settings across
@@ -461,8 +461,8 @@ commands from the individual service directory; this parent has no Go module or 
 The broker's full `go test ./...` suite also starts PostgreSQL, Dragonfly, and Valkey
 containers through testcontainers and needs a reachable local Docker daemon.
 See [AGENTS.md](../AGENTS.md) for architecture, configuration, checks, and current
-integration limitations. See [database-broker/README.md](../database-broker/README.md)
-for its API, [access-gateway/README.md](../access-gateway/README.md)
+integration limitations. See [database-broker/README.md](../services/database-broker/README.md)
+for its API, [access-gateway/README.md](../services/access-gateway/README.md)
 for passkey setup, device onboarding, and admin user management, and
 [infra/nixos/README.md](../infra/nixos/README.md) for host setup.
 
@@ -475,7 +475,7 @@ Commit component changes in that component's repository, publish the commit to
 its remote, then record the new pointer in the parent:
 
 ```sh
-git -C database-broker status
+git -C services/database-broker status
 # Commit and push the component changes using your development workflow.
 git add database-broker
 git commit -m "Update database-broker"
@@ -542,8 +542,8 @@ Run `make local-auth` after updating the broker policy so its new `planner.token
 exists, then use the usual Compose build/start workflow. It owns a dedicated
 `postgres/planner` database, verifies Gateway assertions and needs no S3/Valkey
 backend. Existing data remains in PostgreSQL; back it up with the other app databases.
-See the [service reference](../planner/docs/reference.md) and
-[verification record](../planner/docs/verification.md). Its component/infra commits
+See the [service reference](../services/planner/docs/reference.md) and
+[verification record](../services/planner/docs/verification.md). Its component/infra commits
 and image must be published before a remotely usable parent pin or Swarm rollout.
 
 ## Dev Tools
@@ -555,12 +555,12 @@ identity protects tool pages and the DNS API; GET/HEAD static assets are public.
 The gateway allowlist includes the exact local origin and Caddy strips incoming
 identity before forward auth.
 
-The [25-tool directory](../devtools/docs/expansion.md) groups tools into seven
+The [25-tool directory](../services/devtools/docs/expansion.md) groups tools into seven
 categories, with search and personal favorites. All transformations except DNS
 run in the browser. Tool navigation discards inputs/results. DNS sends only name/type to the app and then to the configured
 JSON DoH resolver. `DEVTOOLS_DNS_DOH_URL` defaults to Cloudflare and must be an
-operator-controlled HTTPS JSON endpoint. See the [app guide](../devtools/README.md)
-and [verification](../devtools/docs/verification.md). Publish the component
+operator-controlled HTTPS JSON endpoint. See the [app guide](../services/devtools/README.md)
+and [verification](../services/devtools/docs/verification.md). Publish the component
 repository/image before publishing a parent pin or selecting a Swarm release.
 
 ### Gomoku
@@ -576,7 +576,7 @@ Use `gomoku.localhost:${LOCAL_PORT}` for signed-in play and
 runs one bounded Rapfi search at a time (1.25 CPU / 512 MiB); no bot worker service
 is needed. Existing services, settings and volumes are preserved. Remote
 commit/image publication remains pending as described in
-[the handoff](../gomoku/docs/release.md).
+[the handoff](../services/gomoku/docs/release.md).
 
 ## Collections
 
@@ -590,8 +590,8 @@ Collections is an independent Git submodule. `make local-up` initializes missing
 submodules at their pinned commits before preparing credentials and containers.
 Keep app source in its own repository and publish component commits before parent pins.
 
-Use [the service guide](../collections/AGENTS.md) and
-[verification record](../collections/docs/verification.md) for Go, disposable
+Use [the service guide](../services/collections/AGENTS.md) and
+[verification record](../services/collections/docs/verification.md) for Go, disposable
 PostgreSQL, browser and restore checks. Back up its whole database; schema history
 is explanatory and cannot restore removed values. English/Hungarian UI, shared
 account identity, stable navigation and draft conflict guards follow Planner.
@@ -601,7 +601,7 @@ account identity, stable navigation and draft conflict guards follow Planner.
 Use `make local-up` with the independent Watchtower checkout present. Air serves
 `http://watchtower.localhost:8080` with LOCAL_PORT overrides. The signed Gateway
 identity scopes all monitors, results and inbox items. Tests and live checks use
-the same public HTTPS policy. The [module guide](../watchtower/README.md) covers
+the same public HTTPS policy. The [module guide](../services/watchtower/README.md) covers
 disposable database and Chromium checks. Watchtower is an independent Git submodule;
 background work requires a reviewed private Gateway eligibility contract.
 

@@ -13,15 +13,15 @@ func fixture(t *testing.T) (string, func() string) {
 	t.Helper()
 	root := filepath.Join(t.TempDir(), "checkout with spaces")
 	bin := filepath.Join(t.TempDir(), "bin")
-	for _, path := range []string{root, bin, filepath.Join(root, "watchtower"), filepath.Join(root, "collections")} {
+	for _, path := range []string{root, bin, filepath.Join(root, "services", "watchtower"), filepath.Join(root, "services", "collections")} {
 		if err := os.MkdirAll(path, 0755); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if err := os.WriteFile(filepath.Join(root, "collections", "go.mod"), []byte("module fixture\n"), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "services", "collections", "go.mod"), []byte("module fixture\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "watchtower", "go.mod"), []byte("module fixture\n"), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "services", "watchtower", "go.mod"), []byte("module fixture\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
 	example := "# sample\nPOSTGRES_PASSWORD=replace-postgres\nVALKEY_PASSWORD=replace-valkey\nCHESS_BOT_TOKEN=replace-bot\nS3_DEV_PASSWORD=replace-s3\nDEV_UID=1000\nDEV_GID=1000\nLOCAL_PORT=8080\n"
@@ -38,13 +38,13 @@ func fixture(t *testing.T) (string, func() string) {
 printf 'git %s\n' "$*" >> "$UP_LOG"
 if [ "$1 $2" = 'submodule status' ]; then
   printf ' abc notes (heads/master)\n'
-  if [ "$FAKE_MISSING" = yes ]; then printf '%s\n' '-def planner' '-abc devtools'; fi
+  if [ "$FAKE_MISSING" = yes ]; then printf '%s\n' '-def services/planner' '-abc services/devtools'; fi
 fi
 `,
 		"go": `#!/bin/sh
 printf 'go %s\n' "$*" >> "$UP_LOG"
 [ "$FAKE_FAIL" != auth ] || exit 1
-root="${2%/database-broker}"
+root="${2%/services/database-broker}"
 /bin/mkdir -p "$root/.local/broker-auth"
 printf fixture-token > "$root/.local/broker-auth/planner.token"
 printf fixture-gomoku-token > "$root/.local/broker-auth/gomoku.token"
@@ -104,7 +104,7 @@ func TestLocalUpFreshAndExistingCheckout(t *testing.T) {
 		}
 	}
 	commands := log()
-	if !strings.Contains(commands, "git submodule update --init --recursive -- planner devtools\n") || strings.Contains(commands, "-- notes") {
+	if !strings.Contains(commands, "git submodule update --init --recursive -- services/planner services/devtools\n") || strings.Contains(commands, "-- notes") {
 		t.Fatal("must initialize missing components without changing initialized checkouts")
 	}
 	if strings.Index(commands, "go -C") > strings.Index(commands, " up --build --detach --wait --wait-timeout 300") || !strings.Contains(commands, " up --build --detach --wait --wait-timeout 300") {
@@ -203,11 +203,11 @@ func TestLocalEndpoint(t *testing.T) {
 
 func TestLocalUpMissingCollections(t *testing.T) {
 	root, log := fixture(t)
-	if err := os.Remove(filepath.Join(root, "collections", "go.mod")); err != nil {
+	if err := os.Remove(filepath.Join(root, "services", "collections", "go.mod")); err != nil {
 		t.Fatal(err)
 	}
 	err := localUp(root)
-	if err == nil || !strings.Contains(err.Error(), "git submodule update --init --recursive -- collections") {
+	if err == nil || !strings.Contains(err.Error(), "git submodule update --init --recursive -- services/collections") {
 		t.Fatal(err)
 	}
 	if strings.Contains(log(), " up ") {
@@ -217,11 +217,11 @@ func TestLocalUpMissingCollections(t *testing.T) {
 
 func TestLocalUpMissingWatchtower(t *testing.T) {
 	root, log := fixture(t)
-	if err := os.Remove(filepath.Join(root, "watchtower", "go.mod")); err != nil {
+	if err := os.Remove(filepath.Join(root, "services", "watchtower", "go.mod")); err != nil {
 		t.Fatal(err)
 	}
 	err := localUp(root)
-	if err == nil || !strings.Contains(err.Error(), "git submodule update --init --recursive -- watchtower") {
+	if err == nil || !strings.Contains(err.Error(), "git submodule update --init --recursive -- services/watchtower") {
 		t.Fatal(err)
 	}
 	if strings.Contains(log(), " up ") {
