@@ -31,3 +31,9 @@
 [submodule "gomoku"]
 	path = gomoku
 	url = https://github.com/razzie-cloud/gomoku.git
+[submodule "collections"]
+	path = collections
+	url = https://github.com/razzie-cloud/collections.git
+[submodule "watchtower"]
+	path = watchtower
+	url = https://github.com/razzie-cloud/watchtower.git

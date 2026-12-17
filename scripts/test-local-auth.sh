@@ -23,15 +23,25 @@ prepare
 [[ "$(stat -c %a "$fixture_root/auth/planner.token")" == 444 ]]
 [[ -s "$fixture_root/auth/planner.token" ]]
 ! cmp -s "$fixture_root/auth/sudoku.token" "$fixture_root/auth/planner.token"
+[[ "$(stat -c %a "$fixture_root/auth/collections.token")" == 444 ]]
+[[ "$(stat -c %a "$fixture_root/auth/watchtower.token")" == 444 ]]
+[[ -s "$fixture_root/auth/collections.token" ]]
+[[ -s "$fixture_root/auth/watchtower.token" ]]
+! cmp -s "$fixture_root/auth/planner.token" "$fixture_root/auth/collections.token"
+! cmp -s "$fixture_root/auth/planner.token" "$fixture_root/auth/watchtower.token"
+cp "$fixture_root/auth/collections.token" "$fixture_root/collections.before"
+cp "$fixture_root/auth/watchtower.token" "$fixture_root/watchtower.before"
 cp "$fixture_root/auth/planner.token" "$fixture_root/planner.before"
 cp "$fixture_root/auth/master" "$fixture_root/master.before"
 cp "$fixture_root/auth/chess.token" "$fixture_root/chess.before"
 cp "$fixture_root/auth/sudoku.token" "$fixture_root/sudoku.before"
 cp "$fixture_root/auth/gomoku.token" "$fixture_root/gomoku.before"
 prepare
+cmp "$fixture_root/auth/collections.token" "$fixture_root/collections.before"
+cmp "$fixture_root/auth/watchtower.token" "$fixture_root/watchtower.before"
 cmp "$fixture_root/auth/planner.token" "$fixture_root/planner.before"
 cmp "$fixture_root/auth/master" "$fixture_root/master.before"
 cmp "$fixture_root/auth/chess.token" "$fixture_root/chess.before"
 cmp "$fixture_root/auth/sudoku.token" "$fixture_root/sudoku.before"
 cmp "$fixture_root/auth/gomoku.token" "$fixture_root/gomoku.before"
-printf 'Development auth fixtures passed (Chess, Sudoku, Gomoku and Planner tokens, private permissions, idempotent regeneration).\n'
+printf 'Development auth fixtures passed (Chess, Sudoku, Gomoku, Planner, Collections and Watchtower tokens, private permissions, idempotent regeneration).\n'

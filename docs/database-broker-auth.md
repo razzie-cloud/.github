@@ -83,3 +83,14 @@ Disposable Swarm acceptance remains a release requirement, particularly worker
 placement/health, migration, verified TLS renewal, all-replica revocation, cleanup
 and secret absence from specs/logs. See the maintained
 [Swarm lifecycle guide](../infra/docs/broker-authentication.md) for current behavior.
+
+Collections uses the independent `collections` client with only
+`postgres/collections`. Both development and production policies declare this
+scope. Local-up prepares its token before Compose starts; the Swarm helper
+mounts its token for UID 10001, uses verified broker TLS discovery and checks
+both replicas. No Files/Notes grant or credentials are reused.
+
+Watchtower uses a dedicated `watchtower` client with only `postgres/watchtower`.
+Local startup prepares `.local/broker-auth/watchtower.token`. The Swarm helper
+renders the token mount and broker CA for both replicas. This grant is solely
+for PostgreSQL discovery.

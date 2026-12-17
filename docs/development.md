@@ -577,3 +577,58 @@ runs one bounded Rapfi search at a time (1.25 CPU / 512 MiB); no bot worker serv
 is needed. Existing services, settings and volumes are preserved. Remote
 commit/image publication remains pending as described in
 [the handoff](../gomoku/docs/release.md).
+
+## Collections
+
+Collections serves private typed collections at `http://collections.localhost:8080`.
+The parent Compose service builds its independent Air image, verifies signed
+Gateway identity and discovers its scoped `postgres/collections` database.
+`make local-up` prepares `collections.token` with the other development credentials
+before containers start, preserving existing `.env`, secrets and volumes.
+
+Collections is an independent Git submodule. `make local-up` initializes missing
+submodules at their pinned commits before preparing credentials and containers.
+Keep app source in its own repository and publish component commits before parent pins.
+
+Use [the service guide](../collections/AGENTS.md) and
+[verification record](../collections/docs/verification.md) for Go, disposable
+PostgreSQL, browser and restore checks. Back up its whole database; schema history
+is explanatory and cannot restore removed values. English/Hungarian UI, shared
+account identity, stable navigation and draft conflict guards follow Planner.
+
+## Watchtower
+
+Use `make local-up` with the independent Watchtower checkout present. Air serves
+`http://watchtower.localhost:8080` with LOCAL_PORT overrides. The signed Gateway
+identity scopes all monitors, results and inbox items. Tests and live checks use
+the same public HTTPS policy. The [module guide](../watchtower/README.md) covers
+disposable database and Chromium checks. Watchtower is an independent Git submodule;
+background work requires a reviewed private Gateway eligibility contract.
+
+## Manual Watchtower ingestion into Collections
+
+Local Compose enables the example pair on the existing browser origins using
+LOCAL_PORT. Collections additionally listens privately on 8082; there is no
+published port, Caddy route, Gateway origin, credential file or startup dependency.
+The default, storage-demo and broker-none modes share this configuration.
+Use trusted local networks: this HTTP channel carries durable bearer secrets.
+Full database backups now contain pairing/connection material and must be protected.
+The public source fetcher still permits only its existing guarded HTTPS policy.
+
+Create a collection with typed fields, save a Watchtower monitor, choose its delivery
+trigger and connect. Approve the target/mapping in Collections. Run history separates
+observation and delivery outcomes; explicit retry never fetches again. Pending retries
+expire with history. Collections Connections can pause/revoke even if Watchtower is
+offline. Revocation preserves appended rows. Disabled accounts cannot start signed
+manual requests, but grant revocation remains a separate owner action.
+
+Run `python3 scripts/test-ingestion-config.py` for offline interpolation/boundary
+checks. The separate `tests/watchtower-collections` Go module coordinates the real
+browser flow with production handlers, signed loopback fixtures, independent pools
+and injected price data. From that directory run `go test -race ./...` with disposable
+loopback TEST_DATABASE_URL and CHROMIUM_EXECUTABLE_PATH. INGEST_SCREENSHOTS preserves
+its bilingual/theme/width screenshots. Component fixture source remains in each
+independent repository. No operational stack or public source is used.
+
+For production enablement, rollback and restore, follow
+[infra operations](../infra/docs/operations.md#manual-watchtower-ingestion).

@@ -4,7 +4,7 @@ set -euo pipefail
 source_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 fixture_root="$(mktemp -d)"
 trap 'rm -rf -- "$fixture_root"' EXIT
-mkdir -p "$fixture_root"/{scripts,infra,bin,database-broker,access-gateway,files,notes,landing,chess,sudoku,gomoku,planner,devtools}
+mkdir -p "$fixture_root"/{scripts,infra,bin,database-broker,access-gateway,files,notes,landing,chess,sudoku,gomoku,planner,devtools,collections,watchtower}
 cp "$source_root/scripts/update-image-tags.sh" "$fixture_root/scripts/"
 cat > "$fixture_root/infra/.env.example" <<'ENV'
 DOMAIN=example.test
@@ -73,6 +73,8 @@ CHESS_IMAGE_TAG=old
 GOMOKU_IMAGE_TAG=old
 SUDOKU_IMAGE_TAG=old
 PLANNER_IMAGE_TAG=old
+COLLECTIONS_IMAGE_TAG=old
+WATCHTOWER_IMAGE_TAG=old
 DEVTOOLS_IMAGE_TAG=old
 CADDY_IMAGE=old
 export CADDY_IMAGE=duplicate
@@ -86,6 +88,8 @@ rg -qx 'CHESS_IMAGE_TAG=2.0.0' "$selection"
 rg -qx 'GOMOKU_IMAGE_TAG=v1.10.0' "$selection"
 rg -qx 'SUDOKU_IMAGE_TAG=v1.10.0' "$selection"
 rg -qx 'PLANNER_IMAGE_TAG=v1.10.0' "$selection"
+rg -qx 'COLLECTIONS_IMAGE_TAG=v1.10.0' "$selection"
+rg -qx 'WATCHTOWER_IMAGE_TAG=v1.10.0' "$selection"
 rg -qx 'DEVTOOLS_IMAGE_TAG=v1.10.0' "$selection"
 [[ "$(rg -c '^CADDY_IMAGE=' "$selection")" == 1 ]]
 rg -qx 'CADDY_IMAGE=ghcr.io/razzie-cloud/caddy:v2.10.0-r10' "$selection"
@@ -94,8 +98,8 @@ rg -qx 'PROMETHEUS_IMAGE_TAG=prometheus-operator' "$selection"
 rg -qx 'GRAFANA_IMAGE_TAG=grafana-operator' "$selection"
 rg -qx 'UUID_SERVER_IMAGE_TAG=keep-extra' "$selection"
 rg -qx 'DOMAIN=custom.test' "$selection"
-[[ "$(rg -c 'ls-remote' "$TAG_FIXTURE_LOG")" == 11 ]]
-[[ "$(rg -c 'fetch --no-recurse-submodules origin tag' "$TAG_FIXTURE_LOG")" == 11 ]]
+[[ "$(rg -c 'ls-remote' "$TAG_FIXTURE_LOG")" == 13 ]]
+[[ "$(rg -c 'fetch --no-recurse-submodules origin tag' "$TAG_FIXTURE_LOG")" == 13 ]]
 rg -q 'fetch --no-recurse-submodules origin tag caddy-v2\.10\.0-r10$' "$TAG_FIXTURE_LOG"
 printf 'https://ghcr.io/token\nhttps://ghcr.io/v2/razzie-cloud/caddy/manifests/%s\n' v2.11.0 > "$fixture_root/expected-ghcr"
 printf 'https://ghcr.io/v2/razzie-cloud/caddy/manifests/%s\n' v2.10.0-r11 v2.10.0-r10 >> "$fixture_root/expected-ghcr"

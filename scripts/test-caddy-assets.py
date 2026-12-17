@@ -19,7 +19,7 @@ import urllib.parse
 PUBLIC_HOSTS = (
     "localhost", "auth.localhost", "home.localhost", "files.localhost",
     "shared-files.localhost", "notes.localhost", "shared-notes.localhost", "chess.localhost",
-    "shared-chess.localhost", "sudoku.localhost", "planner.localhost", "devtools.localhost",
+    "shared-chess.localhost", "sudoku.localhost", "planner.localhost", "devtools.localhost", "collections.localhost", "watchtower.localhost",
 )
 COUNTS = collections.Counter()
 
@@ -212,7 +212,7 @@ def main(binary, generated_config):
             for path, method in (("/g", "POST"), ("/guest-sessions", "POST"),
                                  ("/play/fixture", "GET"), ("/watch/fixture", "GET")):
                 assert request(port, "shared-chess.localhost", path, method, Cookie="share=1", **forged)[0] == 200
-            for app in ("home", "whoami", "files", "notes", "chess", "sudoku", "planner", "devtools"):
+            for app in ("home", "whoami", "files", "notes", "chess", "sudoku", "planner", "devtools", "collections", "watchtower"):
                 for path in ("/", "/_auth/callback"):
                     assert request(port, f"{app}.localhost", path, **forged)[0] == 403
                     assert request(port, f"{app}.localhost", path, Cookie="user=1", **forged)[0] == 200

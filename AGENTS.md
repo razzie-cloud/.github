@@ -82,7 +82,7 @@ source remain authoritative for service-specific details.
 ## Repository boundaries and Git workflow
 
 - This is the Razzie Cloud parent repository. `access-gateway/`, `database-broker/`, `files/`,
-  `notes/`, `chess/`, `gomoku/`, `sudoku/`, `planner/`, `devtools/`, `landing/`, and `infra/` are Git submodules with separate histories and GitHub remotes
+  `notes/`, `chess/`, `gomoku/`, `sudoku/`, `planner/`, `collections/`, `watchtower/`, `devtools/`, `landing/`, and `infra/` are Git submodules with separate histories and GitHub remotes
   under `razzie-cloud`. Use standard `git submodule` commands.
 - Keep root documentation and coordination files in the parent. Change service
   code and deployment files in their owning submodule. Do not copy child source
@@ -120,6 +120,42 @@ source remain authoritative for service-specific details.
 - Compose uses `devtools.localhost` with Air; Swarm uses two stateless replicas
   and `DEVTOOLS_IMAGE_TAG`. Publish component commits/images before parent pins
   or deployment. Run build/vet/full/race/browser/image checks in devtools/.
+
+### watchtower
+
+- Independent Go submodule `github.com/razzie-cloud/watchtower`. Read
+  `watchtower/AGENTS.md` and `watchtower/README.md`.
+  Image publication and deployment remain separate steps.
+- Signed-in manual JSON checks, immutable definitions, independent baselines,
+  run history and inbox items use scoped PostgreSQL. Local startup prepares
+  `postgres/watchtower`. Swarm uses two replicas and WATCHTOWER_IMAGE_TAG.
+  Scheduling needs a reviewed private Gateway eligibility check first.
+- Run build, vet, full and race tests with disposable loopback TEST_DATABASE_URL
+  and CHROMIUM_EXECUTABLE_PATH. Use fixture transports for source requests.
+- Manual Collections pairing/delivery uses a separate operator-fixed private HTTP
+  client and durable per-grant secret. Preserve signed manual initiation, exact
+  retry bytes, history-bound payloads and local-first disconnect. Read
+  both component connection references and infra's ingestion operations guide.
+
+### collections
+
+- Independent Go submodule `github.com/razzie-cloud/collections`; read its
+  `AGENTS.md`, `docs/reference.md` and `docs/verification.md`.
+  Image publication and deployment remain separate steps. Never track
+  the independent source as an ordinary parent directory.
+- Private owner-scoped PostgreSQL collections, immutable schemas, per-record
+  JSONB values/revisions, saved typed queries, usage locks and 24-hour receipts.
+  Required backfills and destructive removals use preview/apply bound to current
+  metadata/schema/data revisions. Admins have no access to another owner's data.
+- CSV/JSON imports append atomically with bounded row errors. JSON is lossless;
+  spreadsheet-safe CSV changes formula-like text. No sharing, S3, charts,
+  calculations, relationships or external API in the MVP. Back up the whole DB.
+- Compose uses `collections.localhost`, Air and the scoped `postgres/collections`
+  broker token prepared by local-up. Swarm runs two replicas, verifies signed
+  identity and uses `COLLECTIONS_IMAGE_TAG`. Publication/deployment stays separate.
+- Run build/vet/full/race/image checks inside collections/. Disposable loopback
+  `TEST_DATABASE_URL` and `CHROMIUM_EXECUTABLE_PATH` enable database/browser checks.
+  Include it in `make test-localization`; inspect both languages/themes at all widths.
 
 ### planner
 

@@ -1,5 +1,14 @@
 # Frontend design mockups
 
+## Collections views proposal
+
+Open [Order overview](../collections/docs/mockups/index.html) in light mode or
+[dark mode](../collections/docs/mockups/dark/index.html). Try switching the
+Customers join, rearranging columns and opening a dependent view from the
+blocked deletion dialog. The [screen guide](../collections/docs/mockups/README.md)
+links to the screenshots and explains the sample data. This preview lives in
+the independent local Collections checkout and resets on reload.
+
 ## Dev Tools proposal
 
 The [light tool directory](../devtools/docs/mockups/index.html) and

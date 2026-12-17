@@ -55,3 +55,15 @@ services:
       - planner_go_build:/tmp/go-build
     environment:
       BROKER_TOKEN_FILE: ""
+  collections:
+    volumes: !override
+      - ./collections:/src:ro
+      - collections_go_build:/tmp/go-build
+    environment:
+      BROKER_TOKEN_FILE: ""
+  watchtower:
+    volumes: !override
+      - ./watchtower:/src:ro
+      - watchtower_go_build:/tmp/go-build
+    environment:
+      BROKER_TOKEN_FILE: ""

@@ -16,6 +16,8 @@ use and tracks their independent repositories as Git submodules.
 | [gomoku](gomoku/README.md) | Freestyle games with guests or Rapfi, custom boards, undo, history and tactical puzzles |
 | [sudoku](sudoku/README.md) | Five random-game difficulties, saved attempts, and numbered puzzle collections |
 | [planner](planner/README.md) | Private manual ticket boards, reusable types, Markdown cards and color swatches |
+| [collections](collections/README.md) | Private typed collections, records, saved tables and CSV/JSON transfer |
+| [watchtower](watchtower/README.md) | Manual public JSON observations, change tracking and private inbox notifications |
 | [devtools](devtools/README.md) | Private browser developer tools with bounded DNS lookups |
 | [landing](landing/README.md) | Public landing page and authenticated Home with personal welcome and app links |
 | [infra](infra/README.md) | Deploys the platform with Docker Swarm and Caddy; includes optional NixOS host configuration |
@@ -89,6 +91,8 @@ then sign in. The token is logged only once when generated.
 | <http://chess.localhost:8080> | Chess: create private matches, manage history and solve puzzles |
 | <http://shared-chess.localhost:8080> | Guest playing/viewing links only; the root returns 404 |
 | <http://planner.localhost:8080> | Planner: create boards and move Markdown cards by hand |
+| <http://collections.localhost:8080> | Collections: typed records, schema editing and saved filtered tables |
+| <http://watchtower.localhost:8080> | Watchtower: public JSON observations, change tracking and inbox |
 | <http://devtools.localhost:8080> | Dev Tools: JSON, tokens, time, encoding, URLs, UUIDs, diff, hashes and DNS |
 | <http://gomoku.localhost:8080> | Gomoku: custom boards, human/Rapfi games, history and puzzles |
 | <http://shared-gomoku.localhost:8080> | Gomoku guest playing/viewing links only |
@@ -147,3 +151,19 @@ Gomoku is registered as the `gomoku/` submodule using
 `https://github.com/razzie-cloud/gomoku.git`. Its component commit must be pushed
 before publishing the parent pin so fresh clones can recover it; see
 [the publication handoff](gomoku/docs/release.md).
+
+Collections and Watchtower are registered as independent Git submodules with
+Compose/Swarm integration. `make local-up` initializes their pinned commits and
+prepares their broker tokens. Publish compatible images before deployment.
+
+## Watchtower
+
+[Watchtower](watchtower/README.md) extracts public JSON values, compares manual
+observations and sends private inbox notifications. Use the Utilities card or
+`watchtower.localhost` on the local port. Scheduling requires a reviewed private
+Gateway eligibility contract before background work can be enabled.
+
+Watchtower can append selected values to owner-approved Collections mappings during
+manual runs. Local Compose enables the example pair; production remains opt-in.
+See [the operations guide](infra/docs/operations.md#manual-watchtower-ingestion) for private HTTP
+trust, history-bound retries, revocation and coordinated rollout/restore.

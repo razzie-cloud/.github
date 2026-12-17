@@ -13,10 +13,16 @@ func fixture(t *testing.T) (string, func() string) {
 	t.Helper()
 	root := filepath.Join(t.TempDir(), "checkout with spaces")
 	bin := filepath.Join(t.TempDir(), "bin")
-	for _, path := range []string{root, bin} {
+	for _, path := range []string{root, bin, filepath.Join(root, "watchtower"), filepath.Join(root, "collections")} {
 		if err := os.MkdirAll(path, 0755); err != nil {
 			t.Fatal(err)
 		}
+	}
+	if err := os.WriteFile(filepath.Join(root, "collections", "go.mod"), []byte("module fixture\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "watchtower", "go.mod"), []byte("module fixture\n"), 0644); err != nil {
+		t.Fatal(err)
 	}
 	example := "# sample\nPOSTGRES_PASSWORD=replace-postgres\nVALKEY_PASSWORD=replace-valkey\nCHESS_BOT_TOKEN=replace-bot\nS3_DEV_PASSWORD=replace-s3\nDEV_UID=1000\nDEV_GID=1000\nLOCAL_PORT=8080\n"
 	if err := os.WriteFile(filepath.Join(root, ".env.example"), []byte(example), 0644); err != nil {
@@ -42,6 +48,8 @@ root="${2%/database-broker}"
 /bin/mkdir -p "$root/.local/broker-auth"
 printf fixture-token > "$root/.local/broker-auth/planner.token"
 printf fixture-gomoku-token > "$root/.local/broker-auth/gomoku.token"
+printf fixture-collections-token > "$root/.local/broker-auth/collections.token"
+printf fixture-watchtower-token > "$root/.local/broker-auth/watchtower.token"
 `,
 		"docker": `#!/bin/sh
 printf 'docker %s\n' "$*" >> "$UP_LOG"
@@ -53,6 +61,8 @@ for arg do
   if [ "$arg" = up ]; then
     [ -s "${UP_LOG%/commands.log}/.local/broker-auth/planner.token" ] || exit 99
     [ -s "${UP_LOG%/commands.log}/.local/broker-auth/gomoku.token" ] || exit 99
+    [ -s "${UP_LOG%/commands.log}/.local/broker-auth/collections.token" ] || exit 99
+    [ -s "${UP_LOG%/commands.log}/.local/broker-auth/watchtower.token" ] || exit 99
     [ "$FAKE_FAIL" != up ] || exit 1
   fi
 done
@@ -188,5 +198,33 @@ func TestLocalEndpoint(t *testing.T) {
 		if localEndpoint(endpoint) {
 			t.Fatal("accepted remote endpoint", endpoint)
 		}
+	}
+}
+
+func TestLocalUpMissingCollections(t *testing.T) {
+	root, log := fixture(t)
+	if err := os.Remove(filepath.Join(root, "collections", "go.mod")); err != nil {
+		t.Fatal(err)
+	}
+	err := localUp(root)
+	if err == nil || !strings.Contains(err.Error(), "git submodule update --init --recursive -- collections") {
+		t.Fatal(err)
+	}
+	if strings.Contains(log(), " up ") {
+		t.Fatal("started containers without app checkout")
+	}
+}
+
+func TestLocalUpMissingWatchtower(t *testing.T) {
+	root, log := fixture(t)
+	if err := os.Remove(filepath.Join(root, "watchtower", "go.mod")); err != nil {
+		t.Fatal(err)
+	}
+	err := localUp(root)
+	if err == nil || !strings.Contains(err.Error(), "git submodule update --init --recursive -- watchtower") {
+		t.Fatal(err)
+	}
+	if strings.Contains(log(), " up ") {
+		t.Fatal("started containers without app checkout")
 	}
 }
