@@ -494,7 +494,8 @@ source remain authoritative for service-specific details.
   auth origins, and landing-page links and metadata.
   `services/landing/` is an independent submodule that packages the static page in `ghcr.io/razzie-cloud/landing`;
   build/publish it before selecting `LANDING_IMAGE_TAG` in infra's environment.
-  The `internal` overlay carries database traffic; `web` carries ingress traffic. Caddy uses service
+  The `internal` overlay carries database traffic. Caddy uses `web` for core ingress
+  and `extra-web` for the four public extras. Caddy uses service
   deployment labels and publishes ports 80/443 in host mode to preserve visitor
   IPs for GeoIP. Public DNS targets the manager running Caddy.
   Public RazChess/UUID/GeoIP/0x40hues definitions live individually in infra/extra/.
