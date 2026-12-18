@@ -115,7 +115,7 @@ func localUp(root string) error {
 		return errors.New("broker credential preparation failed; startup stopped before creating containers")
 	}
 	if err := prepareWatchtowerToken(root); err != nil {
-		return fmt.Errorf("prepare local Watchtower eligibility token: %w", err)
+		return fmt.Errorf("prepare local Watchtower secrets: %w", err)
 	}
 	fmt.Println("Building and starting the local stack; the first build can take several minutes…")
 	if err := run("docker", append(compose, "up", "--build", "--detach", "--wait", "--wait-timeout", "300")...); err != nil {
@@ -213,12 +213,19 @@ func prepareLocalEnv(root string) (bool, error) {
 
 // Publish the token atomically so concurrent local starts use the same value.
 func prepareWatchtowerToken(root string) error {
+	if err := prepareWatchtowerSecret(root, "eligibility.token"); err != nil {
+		return err
+	}
+	return prepareWatchtowerSecret(root, "telegram.key")
+}
+
+func prepareWatchtowerSecret(root, name string) error {
 	dir := filepath.Join(root, ".local", "watchtower-auth")
-	path := filepath.Join(dir, "eligibility.token")
+	path := filepath.Join(dir, name)
 	if raw, err := os.ReadFile(path); err == nil {
 		token, err := hex.DecodeString(strings.TrimSpace(string(raw)))
 		if err != nil || len(token) != 32 {
-			return errors.New("existing Watchtower eligibility token is invalid")
+			return errors.New("existing Watchtower secret is invalid")
 		}
 		return nil
 	} else if !errors.Is(err, os.ErrNotExist) {
@@ -242,7 +249,7 @@ func prepareWatchtowerToken(root string) error {
 	}
 	err = os.Link(file.Name(), path)
 	if errors.Is(err, os.ErrExist) {
-		return prepareWatchtowerToken(root)
+		return prepareWatchtowerSecret(root, name)
 	}
 	return err
 }

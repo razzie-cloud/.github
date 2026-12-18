@@ -635,3 +635,12 @@ independent repository. No operational stack or public source is used.
 
 For production enablement, rollback and restore, follow
 [infra operations](../infra/docs/operations.md#manual-watchtower-ingestion).
+
+## Local Watchtower Telegram
+
+`make local-up` preserves or creates a separate 32-byte hex key at
+`.local/watchtower-auth/telegram.key`. Set `WATCHTOWER_TELEGRAM_ENABLED=true`
+to enable bot settings and delivery. The private Gateway check runs even
+with scheduling off. Use a dedicated test bot and synthetic monitor data.
+The [Watchtower guide](../services/watchtower/README.md#telegram) covers
+pairing, consent, retries and recovery. Default startup needs no bot.

@@ -714,6 +714,12 @@ services:
       - ./services/watchtower:/src:ro
       - watchtower_go_build:/tmp/go-build
       - type: bind
+        source: ./.local/watchtower-auth/telegram.key
+        target: /run/secrets/watchtower_telegram_key
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
         source: ./.local/watchtower-auth/eligibility.token
         target: /run/secrets/watchtower_eligibility_token
         read_only: true
@@ -726,6 +732,8 @@ services:
         bind:
           create_host_path: false
     environment:
+      TELEGRAM_ENABLED: ${WATCHTOWER_TELEGRAM_ENABLED:-false}
+      TELEGRAM_KEY_FILE: /run/secrets/watchtower_telegram_key
       SCHEDULING_ENABLED: ${WATCHTOWER_SCHEDULING_ENABLED:-false}
       ELIGIBILITY_ORIGIN: http://watchtower-eligibility:8081
       ELIGIBILITY_TOKEN_FILE: /run/secrets/watchtower_eligibility_token
