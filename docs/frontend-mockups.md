@@ -81,6 +81,14 @@ including read-only notebooks; see the
 The static proposal's pins still reset on reload. Its original checks did not
 include live SSO/S3 acceptance.
 
+## Planner task list
+
+Try the [light](../services/planner/docs/mockups/task-list.html) or
+[dark](../services/planner/docs/mockups/dark/task-list.html) preview. Each sample board
+remembers its own Columns or List selection and its color and column filters in this tab.
+See the [screen guide and screenshots](../services/planner/docs/mockups/README.md#small-screen-task-list).
+The [Planner reference](../services/planner/docs/reference.md#board-views) describes the implemented controls and per-tab preferences.
+
 ## Planner board proposal
 
 Planner’s [light board](../services/planner/docs/mockups/index.html) and
